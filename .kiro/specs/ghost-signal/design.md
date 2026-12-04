@@ -35,6 +35,20 @@ height from radial zoning noise; damage ratio drawn from the level range. Voxel 
 (`solid`, 2 m layers up to 120 m) plus per-sector no-fly ceilings. R1.4: A* from the base pad to each victim's
 extraction point; up to 20 re-placements, then a seed offset.
 
+### 5.5.1 Fairness check (R1.5)
+`sim/fairness.ts`: for levels with a fixed duration, simulate variant 0, 1, … of the city headlessly in AUTO mode
+(no player input) and keep the first with rescue rate ≥ 25 % (max 8; otherwise the best). Variant 0 is the seed's
+original city; variant v > 0 derives its city seed with `deriveSeed(seed, 0xfa17 + v)`. `WorldState.variant` and
+`ReplayFile.variant` (default 0 for older files) record the choice, so replays never re-run the check. In the browser
+the check runs in `workers/fairness.worker.ts` behind the loading screen and is cached per (level, seed).
+
+Root cause of the 4 % seed (level 3, seed 56433): both Lifters crashed on battery by T+2:40, after which nobody could
+be extracted (4 / 91 rescued). A Lifter descended to an extraction point, fire grew underneath, and it held position
+inside the new no-fly column for ~25 s (3× hover drain) while the planner kept failing; the escape climb over the
+30 m fire ceiling then exhausted the battery on the way home. Seed 301922 (19 %) lost both Lifters the same way plus a
+32-point battery-drop fault on a long return leg. Fixes: Watchdog aborts holds inside hazards or longer than 6 s
+(`HOLD_ABORT`), return-battery estimates include the escape climb, and the battery-drop fault is 10–20 % (was 15–30 %).
+
 ## 5.6 Triage
 Exact formula from the spec (`priorityScore` in `crew/triage.ts`), path cost = `estimateCost` from the nearest
 available drone. Reasons are structured codes rendered in zh/en. Ghost credibility ~U(0.30, 0.85) overlaps real

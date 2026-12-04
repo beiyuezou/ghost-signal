@@ -8,6 +8,8 @@ export interface ReplayFile {
   version: number;
   levelId: string;
   seed: number;
+  /** fairness city variant; absent in older files = 0 */
+  variant: number;
   createdAt: string;
   finalTick: number;
   finalHash: string;
@@ -68,6 +70,7 @@ export function deserializeReplay(json: string): ReplayFile {
     version: REPLAY_VERSION,
     levelId: o.levelId,
     seed: o.seed as number,
+    variant: Number.isInteger(o.variant) && (o.variant as number) >= 0 && (o.variant as number) < 64 ? (o.variant as number) : 0,
     createdAt: typeof o.createdAt === 'string' ? o.createdAt : '',
     finalTick: Number.isInteger(o.finalTick) ? (o.finalTick as number) : 0,
     finalHash: typeof o.finalHash === 'string' ? o.finalHash : '',

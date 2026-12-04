@@ -169,6 +169,7 @@ export function goHome(c: Ctx, d: Drone): void {
   d.state = 'RETURNING';
   d.path = undefined;
   d.holding = false;
+  d.holdSince = -1;
   if (isAtHome(d)) {
     d.state = d.battery < 100 ? 'CHARGING' : 'IDLE';
     return;

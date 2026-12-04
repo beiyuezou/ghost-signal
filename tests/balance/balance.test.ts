@@ -1,22 +1,45 @@
-/** Task 7.3: auto-mode balance across 50 seeds per level — mean rescue rate must sit in 40–85%. */
+/**
+ * Task 7.3 + R1.5: auto-mode balance over 100 seeds per level, after the fairness check.
+ * Requirements: worst seed ≥ 25 %, mean within 40–85 %.
+ * `BALANCE_LEVEL=level3` runs one level; `BALANCE_SEEDS=N` changes the seed count.
+ */
 import { describe, expect, it } from 'vitest';
 import { getLevel } from '../../src/config/levels';
-import { runHeadless } from '../../src/sim/headless';
-import { rescueRate } from '../../src/sim/scoring';
+import { autoRate, FAIR_MIN_RATE, resolveFairVariant } from '../../src/sim/fairness';
 
-const SEEDS = Number(process.env.BALANCE_SEEDS ?? 50);
+const SEEDS = Number(process.env.BALANCE_SEEDS ?? 100);
+const LEVELS = (process.env.BALANCE_LEVEL ?? 'level1,level2,level3').split(',');
 
-describe('balance (auto mode, headless)', () => {
-  for (const id of ['level1', 'level2', 'level3']) {
-    it(`${id}: mean rescue rate across ${SEEDS} seeds is within 40%–85%`, () => {
+const pct = (xs: number[], p: number) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) * p)] as number;
+
+describe('balance (auto mode, headless, after fairness check)', () => {
+  for (const id of LEVELS) {
+    it(`${id}: ${SEEDS} seeds — min ≥ 25 %, mean within 40–85 %`, () => {
       const cfg = getLevel(id);
       const rates: number[] = [];
-      for (let i = 0; i < SEEDS; i++) rates.push(rescueRate(runHeadless(cfg, 1000 + i * 7919).state.score));
+      const rawRates: number[] = [];
+      const rerolled: string[] = [];
+      for (let i = 0; i < SEEDS; i++) {
+        const seed = 1000 + i * 7919;
+        const r = resolveFairVariant(cfg, seed);
+        rates.push(r.rate);
+        rawRates.push(r.tried[0] as number);
+        if (r.variant > 0) rerolled.push(`${seed}: ${r.tried.map((x) => `${Math.round(x * 100)}%`).join(' → ')}`);
+      }
+      // the reported rate is a real replay of the chosen city, not a cached number
+      for (let i = 0; i < 3; i++) {
+        const seed = 1000 + i * 7919;
+        expect(autoRate(cfg, seed, resolveFairVariant(cfg, seed).variant)).toBe(rates[i]);
+      }
       const mean = rates.reduce((a, b) => a + b, 0) / rates.length;
-      const inBand = rates.filter((r) => r >= 0.4 && r <= 0.85).length / rates.length;
-      console.log(`${id} mean=${mean.toFixed(3)} min=${Math.min(...rates).toFixed(2)} max=${Math.max(...rates).toFixed(2)} inBand=${(inBand * 100).toFixed(0)}%`);
+      const rawMean = rawRates.reduce((a, b) => a + b, 0) / rawRates.length;
+      console.log(
+        `${id} n=${SEEDS} min=${(Math.min(...rates) * 100).toFixed(1)}% P10=${(pct(rates, 0.1) * 100).toFixed(1)}% mean=${(mean * 100).toFixed(1)}% max=${(Math.max(...rates) * 100).toFixed(1)}%` +
+          ` | before check: min=${(Math.min(...rawRates) * 100).toFixed(1)}% mean=${(rawMean * 100).toFixed(1)}% | rerolled ${rerolled.length}${rerolled.length ? ` [${rerolled.join('; ')}]` : ''}`,
+      );
+      expect(Math.min(...rates)).toBeGreaterThanOrEqual(FAIR_MIN_RATE);
       expect(mean).toBeGreaterThanOrEqual(0.4);
       expect(mean).toBeLessThanOrEqual(0.85);
-    }, 900_000);
+    }, 1_500_000);
   }
 });

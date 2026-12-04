@@ -29,8 +29,8 @@ export interface ReplayCursor {
 
 export const CHECKPOINT_EVERY = 50;
 
-export function startReplay(cfg: LevelConfig, seed: number, events: readonly BlackBoxEvent[]): ReplayCursor {
-  const created = createWorld(seed, cfg);
+export function startReplay(cfg: LevelConfig, seed: number, events: readonly BlackBoxEvent[], variant = 0): ReplayCursor {
+  const created = createWorld(seed, cfg, variant);
   const log = new EventLog();
   log.append(created.events);
   const checkpoints = new Map<number, WorldState>([[0, created.state]]);

@@ -70,6 +70,7 @@ export function stepNavigator(c: Ctx, results: ReadonlyMap<string, NavResult> | 
     const res = results?.get(req.id) ?? planFromRequest(req, s.grid.nx, s.grid.nz, s.grid.ny);
     const startMoved = Math.hypot(d.pos.x - req.start.x, d.pos.y - req.start.y, d.pos.z - req.start.z) > 0.01;
     if (!res.path) {
+      if (!d.holding) d.holdSince = s.tick;
       d.holding = true;
       d.holdRetryAt = s.tick + HOLD_RETRY;
       d.path = undefined;
@@ -86,6 +87,7 @@ export function stepNavigator(c: Ctx, results: ReadonlyMap<string, NavResult> | 
     d.pathEscape = res.escape;
     d.pathCommittedAt = s.tick;
     d.holding = false;
+    d.holdSince = -1;
     d.yieldTicks = 0;
     c.emit('NAVIGATOR', 'PATH_COMMITTED', {
       droneId: d.id,

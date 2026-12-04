@@ -58,10 +58,22 @@ npm run test        # unit + 12 property tests (200 runs each) + headless full l
 npm run typecheck
 npm run lint
 npm run e2e         # Playwright: tutorial, level 1 → debrief → export → import → verified replay, settings, HUD @1280×800 & 1920×1080, perf
-npm run balance     # 50 seeds × 3 levels, auto mode, mean rescue rate within 40–85 %
+npm run balance     # 100 seeds × 3 levels after the fairness check: worst seed ≥ 25 %, mean within 40–85 %
 npm run size        # initial gzip payload ≤ 2.5 MB (currently ≈ 0.38 MB)
 ```
 Test-only URL switches: `?e2e=1&turbo=N` (N ticks per frame + read-only `window.__gs`), `?force=mobile|nowebgl|desktop`.
+
+## Balance (auto mode, 100 seeds per level, `npm run balance`)
+
+| Level | Min | P10 | Mean | Seeds rerolled by the fairness check |
+|---|---|---|---|---|
+| 1 停电 | 28.0 % | 64.5 % | 74.0 % | 0 |
+| 2 余震 | 43.6 % | 60.3 % | 70.1 % | 0 |
+| 3 零点 | 29.2 % | 53.7 % | 67.2 % | 0 |
+
+Every non-tutorial, non-endless seed goes through the fairness check (R1.5). If CREW alone rescues < 25 %, the next
+city variant for that seed is used. After the Lifter fixes described in `design.md` §5.5.1, none of these 300 seeds
+needed a reroll. The check stays in place as a guarantee.
 
 ## Requirement traceability
 
@@ -69,6 +81,8 @@ Test-only URL switches: `?e2e=1&turbo=N` (N ticks per frame + read-only `window.
 |---|---|
 | R1.1–R1.3 | `tests/unit/world.test.ts` (city generation) |
 | R1.4 / P6 | `tests/property/pure.test.ts` P6 |
+| R1.5 fairness | `tests/unit/fairness.test.ts`; `tests/balance/balance.test.ts` (100 seeds per level) |
+| R11.5 hold abort / escape battery | `tests/unit/fairness.test.ts` |
 | R2.1–R2.3 | `world.test.ts` hazards (wind spread, no-fly, smoke drift, collapse) |
 | R2.4 | `signals.test.ts` victims 3× decay |
 | R3.1–R3.4, R10.3 | `signals.test.ts` (fields, ghost ratio, radar gating, thermal 40 m / smoke 20 m) |

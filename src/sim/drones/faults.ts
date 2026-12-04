@@ -54,7 +54,7 @@ export function inject(c: Ctx, d: Drone, kind: FaultKind): void {
       c.emit('WORLD', 'FAULT', { droneId: d.id, kind }, [{ k: 'faultGps' }]);
       break;
     case 'BATTERY_DROP': {
-      const drop = c.rng.int(15, 30);
+      const drop = c.rng.int(10, 20);
       d.battery = Math.max(0.5, d.battery - drop);
       d.fault = { kind, since: s.tick, until: s.tick + 30 };
       c.emit('WORLD', 'FAULT', { droneId: d.id, kind, drop }, [{ k: 'faultBattery', v: drop }]);

@@ -14,6 +14,7 @@ const r4 = (v: number): number => Math.round(v * 1e4) / 1e4;
 export function canonicalState(s: WorldState): unknown {
   return {
     tick: s.tick,
+    variant: s.variant,
     rng: s.rngState,
     seq: s.seq,
     id: s.idCounter,

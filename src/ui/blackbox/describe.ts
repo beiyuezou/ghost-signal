@@ -6,7 +6,7 @@ const ZH: Record<string, string> = {
   SIGNAL_DETECTED: '雷达捕获信号', SIGNAL_CONFIRMED: '信号确认', SIGNAL_GHOST: '幽灵信号', SIGNAL_LOCATED: '信号定位', SIGNAL_RESOLVED: '信号解除', SIGNAL_EXPIRED: '信号失联',
   PRIORITY_SET: '优先级评估', PRIORITY_CHANGED: '优先级变化', PRIORITY_OVERRIDE: '人工覆盖优先级', PLAN_PROPOSED: '提出方案', MISSION_ACTIVE: '任务执行', MISSION_DONE: '任务完成',
   MISSION_CANCELLED: '任务取消', PATH_COMMITTED: '航线提交', PATH_FAILED: '航线失败', REPLAN: '重新规划', DECONFLICT_CLIMB: '避让爬升', FAULT: '故障', SUGGESTION: '处理建议',
-  AUTO_APPLIED: '自动处置', DRONE_RECONNECTED: '链路恢复', FAULT_CLEARED: '故障解除', DRONE_LOST: '无人机坠毁', DRONE_HOME: '返回基地', LOW_BATTERY_RECALL: '低电量召回',
+  AUTO_APPLIED: '自动处置', DRONE_RECONNECTED: '链路恢复', FAULT_CLEARED: '故障解除', DRONE_LOST: '无人机坠毁', DRONE_HOME: '返回基地', LOW_BATTERY_RECALL: '低电量召回', HOLD_ABORT: '悬停中止',
   VICTIM_SUPPLIED: '投送补给', VICTIM_EXTRACTED: '救出', VICTIM_LOST: '被困者失联', GHOST_WASTE: '幽灵浪费', AFTERSHOCK: '余震', COLLAPSE_WARNING: '坍塌预警', COLLAPSE: '建筑坍塌',
   FIRE_IGNITE: '起火', FIRE_SPREAD: '火势蔓延', WIND_SHIFT: '风向变化', THERMAL_RESULT: '热成像扫描', COMMAND: '指令', COMMAND_REJECTED: '指令拒绝', LEVEL_END: '演练结束', DRONE_ON_TASK: '抵达目标',
 };

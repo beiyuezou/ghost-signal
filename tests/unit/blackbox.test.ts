@@ -54,12 +54,13 @@ describe('black box (R12)', () => {
   it('R12.3/R12.4/R12.5 export → import → replay reproduces every checkpoint and the final hash', () => {
     const cfg = testLevel();
     const cmds = new Map([[30, [{ t: 'SET_MODE' as const, mode: 'MANUAL' as const }]], [60, [{ t: 'ACCEPT_PLAN' as const }]], [90, [{ t: 'SET_MODE' as const, mode: 'AUTO' as const }]]]);
-    const orig = runHeadless(cfg, 77, { commands: cmds, keepStates: true });
+    const orig = runHeadless(cfg, 77, { commands: cmds, keepStates: true, variant: 2 });
     const file = serializeReplay({
       format: REPLAY_FORMAT,
       version: 1,
       levelId: cfg.id,
       seed: 77,
+      variant: 2,
       createdAt: 'now',
       finalTick: orig.state.tick,
       finalHash: hashState(orig.state),
@@ -67,7 +68,8 @@ describe('black box (R12)', () => {
       events: [...orig.log.all()],
     });
     const imported = deserializeReplay(file);
-    const cur = startReplay(cfg, imported.seed, imported.events);
+    expect(imported.variant).toBe(2);
+    const cur = startReplay(cfg, imported.seed, imported.events, imported.variant);
     advanceReplay(cur, imported.finalTick);
     expect(hashState(cur.state)).toBe(imported.finalHash);
     const states = orig.states ?? [];
@@ -76,5 +78,9 @@ describe('black box (R12)', () => {
     }
     expect(() => deserializeReplay('{"format":"other"}')).toThrow();
     expect(() => deserializeReplay('not json')).toThrow();
+    // files written before the fairness check have no variant field and load as variant 0
+    const legacy = JSON.parse(file) as Record<string, unknown>;
+    delete legacy.variant;
+    expect(deserializeReplay(JSON.stringify(legacy)).variant).toBe(0);
   });
 });

@@ -17,10 +17,12 @@ export interface HeadlessOptions {
   commands?: ReadonlyMap<number, Command[]>;
   keepStates?: boolean;
   onTick?: (s: WorldState) => void;
+  /** city variant (default 0) */
+  variant?: number;
 }
 
 export function runHeadless(cfg: LevelConfig, seed: number, opts: HeadlessOptions = {}): HeadlessResult {
-  const created = createWorld(seed, cfg);
+  const created = createWorld(seed, cfg, opts.variant ?? 0);
   const log = new EventLog();
   log.append(created.events);
   let s = created.state;

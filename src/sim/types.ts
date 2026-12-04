@@ -164,6 +164,8 @@ export interface Drone {
   /** goal of the current navigation (for replans / hold retries) */
   navGoal?: Vec3;
   holding: boolean;
+  /** tick the current hold started (-1 when not holding) */
+  holdSince: number;
   holdRetryAt: Tick;
   taskUntil: Tick;
   cruiseLayer: number;
@@ -258,6 +260,8 @@ export interface NavResult {
 export interface WorldState {
   tick: Tick;
   seed: number;
+  /** city variant chosen by the fairness check (0 = original layout for this seed) */
+  variant: number;
   levelId: string;
   config: LevelConfig;
   city: CityModel;

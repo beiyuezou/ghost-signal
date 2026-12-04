@@ -61,7 +61,7 @@ function pickGround(p: Vec3): void {
   st.set({ selected: best ? { kind: 'signal', id: best.id } : null });
 }
 
-export function mountGame(container: HTMLElement, levelId: string, seed: number, replay?: ReplayFile): GameController {
+export function mountGame(container: HTMLElement, levelId: string, seed: number, replay?: ReplayFile, variant = 0): GameController {
   unmountGame();
   ensureAudio();
   const cfg = getLevel(levelId);
@@ -100,7 +100,7 @@ export function mountGame(container: HTMLElement, levelId: string, seed: number,
     radarClicked: false,
     blackBoxOpen: true,
   });
-  ctrl = new GameController(cfg, seed, renderer, reactor, replay);
+  ctrl = new GameController(cfg, seed, renderer, reactor, replay, variant);
   ctrl.start();
   ambience.start();
   return ctrl;

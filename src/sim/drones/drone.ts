@@ -57,6 +57,7 @@ export function createDrone(idx: number, kind: DroneKind, home: Vec3): Drone {
     pathIdx: 0,
     pathEscape: 0,
     holding: false,
+    holdSince: -1,
     holdRetryAt: 0,
     taskUntil: 0,
     cruiseLayer: 22 + idx * 2,

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { mountGame, unmountGame } from '../game/session';
+import { fairVariant } from '../game/fairnessClient';
 import { useStore, useT } from '../state/store';
 import { AlertBar } from './hud/AlertBar';
 import { FleetPanel } from './hud/FleetPanel';
@@ -32,21 +33,43 @@ export function GameView() {
   const quality = useStore((s) => s.settings.quality);
   const updateSettings = useStore((s) => s.updateSettings);
   const set = useStore((s) => s.set);
+  const loading = useStore((s) => s.loading);
   const showResults = screen === 'results';
   useHotkeys(!showResults);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || !launchInfo) return;
-    mountGame(el, launchInfo.levelId, launchInfo.seed, launchInfo.replay ?? undefined);
-    return () => unmountGame();
-  }, [launchInfo]);
+    let alive = true;
+    set({ snap: null, loading: true });
+    // R1.5: pick the fair city variant first (worker); imported replays carry their own variant
+    const pending = launchInfo.replay ? Promise.resolve(launchInfo.replay.variant) : fairVariant(launchInfo.levelId, launchInfo.seed);
+    void pending.then((variant) => {
+      if (!alive) return;
+      set({ loading: false });
+      mountGame(el, launchInfo.levelId, launchInfo.seed, launchInfo.replay ?? undefined, variant);
+    });
+    return () => {
+      alive = false;
+      unmountGame();
+    };
+  }, [launchInfo, set]);
 
   const tutorial = launchInfo ? getLevel(launchInfo.levelId).tutorial : false;
   const finished = snap ? snap.status !== 'running' : false;
   return (
     <div className="gs-game" data-testid="game">
       <div ref={ref} style={{ position: 'absolute', inset: 0 }} />
+      {loading && !snap && (
+        <div className="screen" data-testid="loading">
+          <div className="screen-bg" />
+          <div className="loader">
+            GHOST SIGNAL<span className="blink">_</span>
+            <div className="muted" style={{ fontSize: '1rem' }}>{t('loading')}</div>
+            <div className="muted" style={{ fontSize: '0.875rem' }}>{t('fairCheck')}</div>
+          </div>
+        </div>
+      )}
       {snap && !showResults && (
         <div className="gs-hud">
           <TopBar />

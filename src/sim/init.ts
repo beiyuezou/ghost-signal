@@ -21,14 +21,24 @@ export interface CreatedWorld {
 const MAX_REPLACE = 20;
 const MAX_ATTEMPTS = 5;
 
-export function createWorld(seed: number, cfg: LevelConfig, attempt = 0): CreatedWorld {
-  const citySeed = (seed + attempt * 7919) >>> 0;
+/**
+ * Build a world. `variant` selects an alternative city for the same player seed (used by the
+ * fairness check, see sim/fairness.ts); variant 0 is the original layout for that seed.
+ */
+export function createWorld(seed: number, cfg: LevelConfig, variant = 0): CreatedWorld {
+  return generate(seed, cfg, variant, 0);
+}
+
+function generate(seed: number, cfg: LevelConfig, variant: number, attempt: number): CreatedWorld {
+  const base = variant === 0 ? seed >>> 0 : deriveSeed(seed, 0xfa17 + variant);
+  const citySeed = (base + attempt * 7919) >>> 0;
   const { city, damage, solid } = generateCity(citySeed, cfg);
   const grid = createGrid(cfg.gridSize, solid);
   const n = cfg.gridSize * cfg.gridSize;
   const s: WorldState = {
     tick: 0,
     seed,
+    variant,
     levelId: cfg.id,
     config: cfg,
     city,
@@ -104,7 +114,7 @@ export function createWorld(seed: number, cfg: LevelConfig, attempt = 0): Create
     }
     if (!ok) {
       if (attempt + 1 >= MAX_ATTEMPTS) throw new Error('City generation failed reachability check');
-      return createWorld(seed, cfg, attempt + 1);
+      return generate(seed, cfg, variant, attempt + 1);
     }
   }
   for (const sig of s.signals) refreshSignalAnchor(s, sig);

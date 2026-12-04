@@ -58,9 +58,12 @@ export class GameController {
   private viewAcc = 0;
   disposed = false;
 
-  constructor(cfg: LevelConfig, seed: number, private renderer: RenderTarget, private reactor: Reactor, replayFile?: ReplayFile) {
+  readonly variant: number;
+
+  constructor(cfg: LevelConfig, seed: number, private renderer: RenderTarget, private reactor: Reactor, replayFile?: ReplayFile, variant = 0) {
     this.cfg = cfg;
     this.seed = seed;
+    this.variant = replayFile ? replayFile.variant : variant;
     this.replayFile = replayFile ?? null;
   }
 
@@ -74,7 +77,7 @@ export class GameController {
 
   start(): void {
     if (this.replayFile) {
-      this.replay = startReplay(this.cfg, this.seed, this.replayFile.events);
+      this.replay = startReplay(this.cfg, this.seed, this.replayFile.events, this.variant);
       this.log = this.replay.log;
       this.cur = this.replay.state;
       this.prev = this.cur;
@@ -82,7 +85,7 @@ export class GameController {
       this.checkpoints.set(0, this.cur);
       useStore.getState().set({ replayMode: true, replayProgress: 0, paused: true, viewTick: 0 });
     } else {
-      const created = createWorld(this.seed, this.cfg);
+      const created = createWorld(this.seed, this.cfg, this.variant);
       this.log.append(created.events);
       this.cur = created.state;
       this.prev = this.cur;
@@ -316,6 +319,7 @@ export class GameController {
       version: REPLAY_VERSION,
       levelId: this.cfg.id,
       seed: this.seed,
+      variant: this.variant,
       createdAt: new Date().toISOString(),
       finalTick: this.cur.tick,
       finalHash: hashState(this.cur),

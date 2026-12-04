@@ -1,12 +1,13 @@
 /** CREW · Watchdog: anomaly detection + suggestions within 1 tick (R11.3). */
 import type { Ctx } from '../ctx';
-import { returnNeed } from '../drones/battery';
+import { escapeClimb, returnNeed } from '../drones/battery';
 import { goHome } from '../drones/motion';
 import { canReconnect } from '../drones/faults';
 import type { Alert, Command, Drone, ReasonCode } from '../types';
 import { applyCommand, validateCommand } from '../commands';
 
 export const AUTO_ALERT_DELAY = 40;
+export const HOLD_ABORT_TICKS = 60;
 
 export function stepWatchdog(c: Ctx): void {
   const s = c.s;
@@ -15,11 +16,21 @@ export function stepWatchdog(c: Ctx): void {
     // battery safety: active mission but not enough to get home
     const m = d.missionId ? s.missions.find((x) => x.id === d.missionId) : undefined;
     if (m && m.status === 'ACTIVE' && (d.state === 'EN_ROUTE' || d.state === 'ON_TASK')) {
-      if (d.battery < returnNeed(d) * 1.15 + 1) {
+      if (d.battery < returnNeed(d, s.grid) * 1.15 + 1) {
         m.status = 'FAILED';
         m.endedAt = s.tick;
         goHome(c, d);
         c.emit('WATCHDOG', 'LOW_BATTERY_RECALL', { droneId: d.id, missionId: m.id, battery: Math.round(d.battery) }, [{ k: 'lowBattery', v: Math.round(d.battery) }]);
+      }
+    }
+    // a drone holding on an unreachable goal must not wait forever, and never inside a hazard
+    if (m && m.status === 'ACTIVE' && d.state === 'EN_ROUTE' && d.holding && d.holdSince >= 0) {
+      const inHazard = escapeClimb(d, s.grid) > 0;
+      if (inHazard || s.tick - d.holdSince >= HOLD_ABORT_TICKS) {
+        m.status = 'FAILED';
+        m.endedAt = s.tick;
+        goHome(c, d);
+        c.emit('WATCHDOG', 'HOLD_ABORT', { droneId: d.id, missionId: m.id, inHazard }, [{ k: inHazard ? 'holdHazard' : 'holdTimeout' }]);
       }
     }
     if (d.fault && !s.alerts.some((a) => a.droneId === d.id && a.fault === d.fault?.kind && a.createdAt >= d.fault.since)) {
@@ -63,7 +74,7 @@ function raise(c: Ctx, d: Drone): void {
     reasons.push({ k: f.kind === 'DISCONNECT' ? 'faultDisconnect' : 'faultGps' });
   } else if (f.kind === 'BATTERY_DROP') {
     reasons.push({ k: 'faultBattery', v: Math.round(d.battery) });
-    if (d.missionId && d.battery < returnNeed(d) * 1.6) suggestion = { t: 'RECALL', droneId: d.id };
+    if (d.missionId && d.battery < returnNeed(d, s.grid) * 1.6) suggestion = { t: 'RECALL', droneId: d.id };
   } else {
     reasons.push({ k: 'faultLag' });
   }

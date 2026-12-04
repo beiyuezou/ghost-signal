@@ -1,8 +1,10 @@
-# §9 开放问题与默认假设（需求分析补充）
+# §9 开放问题与默认假设（需求分析补充）— ✅ 全部已解决
+
+> **状态：已解决（2026-12-04）。** 下表 14 项默认决定全部被接受，已作为 D1–D14 写入 `requirements.md` §5，并修订了 R1.5、R5.5、R8.1、R10.2、R10.3、R11.5、R13.1、R13.2、R16.3、R20.2。本文件仅作历史记录。
 
 Locked decisions (§1.6) were not changed. Items below are ambiguities found during analysis and the default chosen.
 
-| # | Issue | Default taken |
+| # | Issue | Default taken (accepted) |
 |---|---|---|
 | 1 | Language | zh default + en toggle; strings in `src/i18n/` |
 | 2 | R10.3 "热成像 40 m 内" has no anchor point | Player clicks a ground point in thermal mode; signals within 40 m (20 m in smoke) of it are revealed. Heat blobs only render inside that reticle, so ghosts aren't visible from afar |

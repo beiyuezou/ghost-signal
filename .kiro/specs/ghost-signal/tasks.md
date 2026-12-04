@@ -41,5 +41,7 @@ Gate after every wave: `npm run test && npm run typecheck && npm run lint && npm
 ### Wave 7：打磨与发布
 - [x] 7.1 Error handling + WebGL fallback (R20)
 - [x] 7.2 Performance + bundle size (`npm run size`, perf spec)
-- [x] 7.3 E2E, visual checks, balance (50 seeds per level; means L1≈0.76, L2≈0.70, L3≈0.59)
-- [x] 7.4 README, production build (`dist/` is a static site). Deployment target still open (see §9).
+- [x] 7.3 E2E, visual checks, balance (100 seeds per level after 7.5: mean L1 74.0 %, L2 70.1 %, L3 67.2 %; min 28.0 / 43.6 / 29.2 %)
+- [x] 7.5 Fairness check (R1.5): auto-mode simulation per seed, reroll < 25 %; root-cause fixes for Lifter losses; 100-seed balance (min/P10/mean)
+- [x] 7.6 GitHub Actions CI: test, typecheck, lint, build on every push
+- [x] 7.4 README, production build (`dist/` is a static site). Deployment: any static host (D13).
