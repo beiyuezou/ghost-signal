@@ -1,0 +1,60 @@
+{
+  "id": "level2",
+  "order": 2,
+  "name": {
+    "zh": "余震",
+    "en": "Aftershock"
+  },
+  "brief": {
+    "zh": "地面还在颤抖。有些求救来自已经不存在的人。先核实，再出动。",
+    "en": "The ground still shakes. Some calls come from no one. Verify before you commit."
+  },
+  "gridSize": 32,
+  "durationTicks": 7200,
+  "defaultSeed": 2063,
+  "collapseRatio": [
+    0.28,
+    0.36
+  ],
+  "drones": {
+    "SCOUT": 3,
+    "COURIER": 2,
+    "LIFTER": 2
+  },
+  "sites": 22,
+  "victimsPerSite": [
+    1,
+    5
+  ],
+  "ghostRatio": 0.15,
+  "signalPacing": {
+    "firstAt": 30,
+    "interval": [
+      220,
+      420
+    ]
+  },
+  "initialFires": 4,
+  "fireSpread": 0.0045,
+  "wind": {
+    "speed": [
+      3,
+      7
+    ],
+    "shifts": 0
+  },
+  "aftershocks": {
+    "count": 4,
+    "firstAt": 900,
+    "interval": [
+      1100,
+      1700
+    ]
+  },
+  "faultRatePerMin": 0.3,
+  "vitalityDecay": 0.062,
+  "defaultMode": "AUTO",
+  "unlockRequires": "level1",
+  "tutorial": false,
+  "endless": false
+}

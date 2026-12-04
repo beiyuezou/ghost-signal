@@ -1,0 +1,15 @@
+{
+  "id": "tutorial", "order": 0,
+  "name": { "zh": "演练：第一束信号", "en": "Drill: First Signal" },
+  "brief": { "zh": "跟随指引：雷达发现 → 热成像核实 → 确认方案 → 救出 → 黑匣子。", "en": "Follow the drill: radar → thermal → accept plan → rescue → black box." },
+  "gridSize": 16, "durationTicks": 4200, "defaultSeed": 4242,
+  "collapseRatio": [0.2, 0.25],
+  "drones": { "SCOUT": 1, "COURIER": 1, "LIFTER": 1 },
+  "sites": 2, "victimsPerSite": [1, 2], "ghostRatio": 0,
+  "signalPacing": { "firstAt": 20, "interval": [900, 1200] },
+  "initialFires": 1, "fireSpread": 0.001,
+  "wind": { "speed": [1, 3], "shifts": 0 },
+  "aftershocks": { "count": 0, "firstAt": 99999, "interval": [1000, 2000] },
+  "faultRatePerMin": 0, "vitalityDecay": 0.004,
+  "defaultMode": "MANUAL", "unlockRequires": null, "tutorial": true, "endless": false
+}

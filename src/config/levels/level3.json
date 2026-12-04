@@ -1,0 +1,60 @@
+{
+  "id": "level3",
+  "order": 3,
+  "name": {
+    "zh": "零点",
+    "en": "Zero Hour"
+  },
+  "brief": {
+    "zh": "风向在变，火在追。四分之一的信号是幽灵。CREW 需要你。",
+    "en": "The wind turns, the fire hunts. A quarter of the signals are ghosts. CREW needs you."
+  },
+  "gridSize": 32,
+  "durationTicks": 8400,
+  "defaultSeed": 3097,
+  "collapseRatio": [
+    0.36,
+    0.45
+  ],
+  "drones": {
+    "SCOUT": 3,
+    "COURIER": 2,
+    "LIFTER": 2
+  },
+  "sites": 22,
+  "victimsPerSite": [
+    2,
+    5
+  ],
+  "ghostRatio": 0.25,
+  "signalPacing": {
+    "firstAt": 30,
+    "interval": [
+      200,
+      400
+    ]
+  },
+  "initialFires": 6,
+  "fireSpread": 0.006,
+  "wind": {
+    "speed": [
+      4,
+      9
+    ],
+    "shifts": 3
+  },
+  "aftershocks": {
+    "count": 5,
+    "firstAt": 700,
+    "interval": [
+      1000,
+      1600
+    ]
+  },
+  "faultRatePerMin": 0.45,
+  "vitalityDecay": 0.06,
+  "defaultMode": "AUTO",
+  "unlockRequires": "level2",
+  "tutorial": false,
+  "endless": false
+}

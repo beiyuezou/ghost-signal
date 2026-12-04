@@ -1,0 +1,60 @@
+{
+  "id": "level1",
+  "order": 1,
+  "name": {
+    "zh": "停电",
+    "en": "Blackout"
+  },
+  "brief": {
+    "zh": "全城停电。雷达是你唯一的眼睛。天亮前把人救出来。",
+    "en": "The grid is down. Radar is your only eye. Get them out before dawn."
+  },
+  "gridSize": 32,
+  "durationTicks": 6000,
+  "defaultSeed": 1031,
+  "collapseRatio": [
+    0.2,
+    0.28
+  ],
+  "drones": {
+    "SCOUT": 3,
+    "COURIER": 2,
+    "LIFTER": 1
+  },
+  "sites": 13,
+  "victimsPerSite": [
+    1,
+    4
+  ],
+  "ghostRatio": 0,
+  "signalPacing": {
+    "firstAt": 30,
+    "interval": [
+      250,
+      450
+    ]
+  },
+  "initialFires": 3,
+  "fireSpread": 0.0035,
+  "wind": {
+    "speed": [
+      2,
+      5
+    ],
+    "shifts": 0
+  },
+  "aftershocks": {
+    "count": 0,
+    "firstAt": 99999,
+    "interval": [
+      1000,
+      2000
+    ]
+  },
+  "faultRatePerMin": 0.15,
+  "vitalityDecay": 0.048,
+  "defaultMode": "AUTO",
+  "unlockRequires": null,
+  "tutorial": false,
+  "endless": false
+}

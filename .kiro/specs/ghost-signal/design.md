@@ -1,0 +1,80 @@
+# GHOST SIGNAL · Design（spec 第 5 节 + 实现说明）
+
+## 5.1 架构
+```
+UI (React HUD over canvas) ──Command──▶ GameController (10 Hz fixed step, speed, queue, replay)
+        ▲ Zustand snapshot                    │ step(state, commands, navResults)
+Renderer (Three.js, read-only) ◀─WorldState── Sim core (pure TS: world, hazards, signals, victims, CREW, Black Box)
+                                              ▲ path requests/results (tagged with tick)
+                                   Navigator Worker (3D A*) — results applied at request tick + 2
+```
+- `step` never reads clocks or `Math.random` (enforced by ESLint rules on `src/sim/**`).
+- Worker results are applied at the deterministic tick `requestTick + 2`; if absent, the sim runs the
+  *same* `planPath` synchronously on the *same* snapshot, so worker timing cannot change outcomes.
+- Renderer reads immutable snapshots; every mutation goes through a `Command`.
+
+## 5.2 目录
+See `.kiro/steering/structure.md`. Key modules: `src/sim/{rng,types,step,init,commands,scoring,hash,headless}.ts`,
+`src/sim/{world,hazards,signals,drones,crew,blackbox}/`, `src/workers/navigator.worker.ts`, `src/render/`, `src/ui/`,
+`src/audio/`, `src/state/store.ts`, `src/persistence/db.ts`, `src/config/levels/*.json`.
+
+## 5.3 数据类型
+Implemented in `src/sim/types.ts` (superset of the spec types: e.g. `SosSignal.peopleEstimate`, `Drone.cruiseLayer`,
+`NavRequest`, `Alert`). The Command union adds `DISPATCH {droneId, signalId, type}` so a dragged drone can be
+assigned to a signal that has no mission card yet (R5.5).
+
+## 5.4 主循环
+Order per tick: commands → wind/fire/smoke/aftershock/collapse/no-fly → radar → victims → signal lifecycle →
+mission upkeep → faults → drone motion → Triage → Dispatcher → Navigator apply/replan → Watchdog → score → end check.
+Rendering interpolates between the previous and current snapshot with `alpha = acc / 100 ms`; at most `speed`
+ticks per frame (ticks are never dropped).
+
+## 5.5 城市生成
+Grid roads (spacing 3–5 sectors) + a meandering avenue + a 2-wide river with bridges; 1/2/4 buildings per block,
+height from radial zoning noise; damage ratio drawn from the level range. Voxel grid is a column heightfield
+(`solid`, 2 m layers up to 120 m) plus per-sector no-fly ceilings. R1.4: A* from the base pad to each victim's
+extraction point; up to 20 re-placements, then a seed offset.
+
+## 5.6 Triage
+Exact formula from the spec (`priorityScore` in `crew/triage.ts`), path cost = `estimateCost` from the nearest
+available drone. Reasons are structured codes rendered in zh/en. Ghost credibility ~U(0.30, 0.85) overlaps real
+~U(0.35, 0.95). Black-box entries are written on first score and on changes ≥ 10 points.
+
+## 5.7 Dispatcher
+Candidate tasks per signal: VERIFY (credibility < 0.5, unlocated, or suspected ghost) → SEARCH (confirmed but
+error radius > 15 m) → DELIVER + EXTRACT. Benefit = base(priority) × success(smoke) − 0.25 × ETA, +6 hysteresis
+for the currently proposed pair; infeasible pairs (type, battery round trip × 1.2, no-fly goal, comms lag) are
+excluded; Hungarian assignment with dummy "stay idle" columns. Runs every 5 ticks; AUTO activates after 30 ticks.
+
+## 5.8 Navigator
+3D A* with 10-neighbourhood, octile+vertical admissible heuristic, climb cost, hazard-proximity cost, cruise-layer
+pull (each drone has its own cruise layer). Path smoothing by string pulling with exact 3D DDA line checks.
+Deconfliction: per-tick voxel reservation in drone-ID order (lower priority waits; after 12 ticks climbs a layer
+and replans). Escape climb when a drone's own voxel becomes no-fly.
+
+## 5.9 灾害
+Fire CA (growth, fuel burn, 4-neighbour spread × wind × flammability); no-fly 30 m above burning sectors' tallest
+solid; collapse countdown 50–150 ticks → rubble heightfield, 50 % chance of a new signal; aftershocks per level
+cadence with camera shake (suppressed by reduced motion / reduce flashing).
+
+## 5.10 渲染
+Instanced buildings with procedural windows and collapse-warning bands, instanced rubble, ground scorch/fire glow
+texture, river shader, sky dome with moon/stars/clouds, fire & smoke GPU particles, up to 8 dynamic fire point
+lights, instanced no-fly columns, procedural drones with rotors/beams/labels, flowing Catmull-Rom route lines.
+Post: Render → Bloom (high) → Night vision | Thermal (heat-layer RT + ironbow) → Glitch → CRT → Output.
+
+## 5.11–5.13
+VT323 + IBM Plex Mono (+ Noto Sans SC subset fallback for CJK), palette per spec. Web Audio synthesis only.
+`idb` with stores `kv` (progress, settings), `replays` (last 10), `errors`; progress schema v2 with v1 migration.
+
+## 5.14 Correctness properties
+P1–P12 in `tests/property/*.test.ts`, 200 runs each (P7 1000).
+
+## 5.15 测试
+Vitest unit/property/integration, `npm run balance` (50 seeds × 3 levels), Playwright E2E incl. 1280×800 and
+1920×1080 screenshots, `tests/e2e/perf.spec.ts` (60 s level 3: FPS + draw calls), `npm run size`.
+
+## 5.16 错误处理
+ErrorBoundary + window error handlers → 「系统故障」; errors stored locally. Worker heartbeat (1 s), restart after
+3 missed pongs, pending requests resent; restarts are recorded as SYSTEM notes in the black-box terminal
+(kept outside the deterministic event stream so replays stay identical).

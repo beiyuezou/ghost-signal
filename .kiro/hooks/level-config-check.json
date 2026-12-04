@@ -1,0 +1,1 @@
+{ "version": "v1", "hooks": [{ "name": "Validate levels + balance", "trigger": "PostFileSave", "matcher": "src/config/levels/.*\\.json$", "action": { "type": "command", "command": "npm run validate:levels && BALANCE_SEEDS=10 npm run balance" } }] }

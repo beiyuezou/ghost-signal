@@ -1,0 +1,4 @@
+{ "version": "v1", "hooks": [
+  { "name": "Read steering before task", "trigger": "PreTaskExec", "action": { "type": "command", "command": "cat .kiro/steering/*.md" } },
+  { "name": "Typecheck + lint after task", "trigger": "PostTaskExec", "action": { "type": "command", "command": "npm run typecheck && npm run lint" } }
+] }

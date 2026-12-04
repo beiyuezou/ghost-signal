@@ -1,0 +1,60 @@
+{
+  "id": "endless",
+  "order": 4,
+  "name": {
+    "zh": "无尽长夜",
+    "en": "Endless Night"
+  },
+  "brief": {
+    "zh": "这一夜没有尽头。信号越来越密，直到有 12 人失联。",
+    "en": "This night never ends. Signals intensify until 12 people are lost."
+  },
+  "gridSize": 32,
+  "durationTicks": 0,
+  "defaultSeed": 6661,
+  "collapseRatio": [
+    0.3,
+    0.4
+  ],
+  "drones": {
+    "SCOUT": 3,
+    "COURIER": 2,
+    "LIFTER": 3
+  },
+  "sites": 40,
+  "victimsPerSite": [
+    1,
+    4
+  ],
+  "ghostRatio": 0.2,
+  "signalPacing": {
+    "firstAt": 30,
+    "interval": [
+      180,
+      360
+    ]
+  },
+  "initialFires": 4,
+  "fireSpread": 0.005,
+  "wind": {
+    "speed": [
+      3,
+      8
+    ],
+    "shifts": 6
+  },
+  "aftershocks": {
+    "count": 12,
+    "firstAt": 900,
+    "interval": [
+      900,
+      1400
+    ]
+  },
+  "faultRatePerMin": 0.35,
+  "vitalityDecay": 0.05,
+  "defaultMode": "AUTO",
+  "unlockRequires": "level1",
+  "tutorial": false,
+  "endless": true
+}
