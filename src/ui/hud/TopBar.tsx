@@ -3,6 +3,8 @@ import { keyLabel } from '../../config/settings';
 import { useStore, useT } from '../../state/store';
 import { cmd, gameClock, realTime } from '../actions';
 import { getCtrl } from '../../game/session';
+import { useState } from 'react';
+import { EnvButton, EnvPanel } from './EnvPanel';
 
 export function TopBar() {
   const t = useT();
@@ -13,6 +15,7 @@ export function TopBar() {
   const replay = useStore((s) => s.replayMode);
   const lang = useStore((s) => s.settings.lang);
   const set = useStore((s) => s.set);
+  const [envOpen, setEnvOpen] = useState(false);
   if (!snap) return null;
   const cfg = getLevel(snap.levelId);
   const left = cfg.durationTicks > 0 ? cfg.durationTicks - snap.tick : 0;
@@ -77,6 +80,10 @@ export function TopBar() {
           </div>
         </>
       )}
+      <div className="ctrl" style={{ position: 'relative' }}>
+        <EnvButton open={envOpen} onToggle={() => setEnvOpen(!envOpen)} />
+        {envOpen && <EnvPanel onClose={() => setEnvOpen(false)} />}
+      </div>
       <div className="ctrl">
         <button className="btn sm" onClick={() => set({ modal: 'help' })} title={t('help')}>
           ?

@@ -45,3 +45,4 @@ Gate after every wave: `npm run test && npm run typecheck && npm run lint && npm
 - [x] 7.5 Fairness check (R1.5): auto-mode simulation per seed, reroll < 25 %; root-cause fixes for Lifter losses; 100-seed balance (min/P10/mean)
 - [x] 7.6 GitHub Actions CI: test, typecheck, lint, build on every push
 - [x] 7.4 README, production build (`dist/` is a static site). Deployment: any static host (D13).
+- [x] 8.1 Visual overhaul + environment (R21): PBR city, physical sky, shadows, fog, seasons, weather, presets, E/Y hotkeys, settings v2, reference-photo tuning, unit + E2E tests

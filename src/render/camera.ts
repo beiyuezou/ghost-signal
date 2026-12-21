@@ -46,6 +46,24 @@ export class CameraRig {
     this.intro = 0.0001;
   }
 
+  /** `?cam=hero`: low drone shot from the base across the rooftops, for screenshots and recordings. */
+  heroShot(base: THREE.Vector3): void {
+    this.intro = 0;
+    // look from the base toward the far side of the city (diagonal when the base sits near the centre)
+    const c = this.world / 2;
+    let dx = c - base.x;
+    let dz = c - base.z;
+    if (Math.hypot(dx, dz) < this.world * 0.15) {
+      dx = -0.8;
+      dz = -0.6;
+    }
+    const len = Math.hypot(dx, dz);
+    const ux = dx / len;
+    const uz = dz / len;
+    this.controls.target.set(base.x + ux * this.world * 0.35, 12, base.z + uz * this.world * 0.35);
+    this.camera.position.set(base.x - ux * 40, 78, base.z - uz * 40);
+  }
+
   resize(w: number, h: number): void {
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();

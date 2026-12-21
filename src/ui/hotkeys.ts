@@ -5,6 +5,8 @@ import { getCtrl, getRenderer } from '../game/session';
 import { canReconnect } from '../sim/drones/faults';
 import { useStore } from '../state/store';
 import { cmd } from './actions';
+import { nextOf, SEASONS, TIMES } from '../render/envModel';
+import { SEASON_LABEL, TIME_LABEL } from './hud/EnvPanel';
 
 export function runAction(a: Action): void {
   const st = useStore.getState();
@@ -102,6 +104,18 @@ export function runAction(a: Action): void {
     case 'help':
       st.set({ modal: st.modal === 'help' ? null : 'help' });
       break;
+    case 'cycleTime': {
+      const v = nextOf(TIMES, st.settings.timeOfDay);
+      st.updateSettings({ timeOfDay: v });
+      st.toast(`${st.settings.lang === 'zh' ? '时间' : 'Time'}：${TIME_LABEL[st.settings.lang][v]}`, 'ok');
+      break;
+    }
+    case 'cycleSeason': {
+      const v = nextOf(SEASONS, st.settings.season);
+      st.updateSettings({ season: v });
+      st.toast(`${st.settings.lang === 'zh' ? '季节' : 'Season'}：${SEASON_LABEL[st.settings.lang][v]}`, 'ok');
+      break;
+    }
     case 'menu':
       if (st.modal) st.set({ modal: null });
       else if (st.pauseMenu) st.set({ pauseMenu: false, paused: false });

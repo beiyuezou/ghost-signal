@@ -77,6 +77,12 @@ texture, river shader, sky dome with moon/stars/clouds, fire & smoke GPU particl
 lights, instanced no-fly columns, procedural drones with rotors/beams/labels, flowing Catmull-Rom route lines.
 Post: Render → Bloom (high) → Night vision | Thermal (heat-layer RT + ironbow) → Glitch → CRT → Output.
 
+### 5.10.1 环境（R21）
+`envModel.ts`（纯函数）：time + season + 游戏时钟 → 太阳高度/方位、调色板（雾、半球光、曝光、窗灯、泛光）、天气。
+`environment.ts` 管理 Preetham 天空、PMREM 环境贴图（按 `envKey` 缓存）、日/月平行光阴影和天气粒子；
+`ground.ts` 绘制地面、空气透视淡出、夜间钠灯光斑；`trees.ts` 按季节实例化树木。
+光照与颜色对照 `refs/` 中的参考照片调校（world-taste 方法），代码中以 `refs/...` 注释标明依据。
+
 ## 5.11–5.13
 VT323 + IBM Plex Mono (+ Noto Sans SC subset fallback for CJK), palette per spec. Web Audio synthesis only.
 `idb` with stores `kv` (progress, settings), `replays` (last 10), `errors`; progress schema v2 with v1 migration.

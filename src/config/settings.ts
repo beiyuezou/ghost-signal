@@ -2,6 +2,10 @@
 
 export type Quality = 'low' | 'medium' | 'high';
 export type Lang = 'zh' | 'en';
+export type TimeSetting = 'auto' | 'dawn' | 'day' | 'dusk' | 'night';
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+const TIME_VALUES: readonly TimeSetting[] = ['auto', 'dawn', 'day', 'dusk', 'night'];
+const SEASON_VALUES: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 
 export type Action =
   | 'pause'
@@ -25,12 +29,14 @@ export type Action =
   | 'unlockPriority'
   | 'centerBase'
   | 'help'
+  | 'cycleTime'
+  | 'cycleSeason'
   | 'menu';
 
 export const ACTIONS: readonly Action[] = [
   'pause', 'speed1', 'speed2', 'speed4', 'nightVision', 'thermal', 'follow', 'acceptPlan', 'toggleMode', 'blackBox',
   'recall', 'reconnect', 'markGhost', 'cancelMission', 'nextDrone', 'nextSignal', 'priorityUp', 'priorityDown',
-  'unlockPriority', 'centerBase', 'help', 'menu',
+  'unlockPriority', 'centerBase', 'cycleTime', 'cycleSeason', 'help', 'menu',
 ];
 
 export const DEFAULT_KEYS: Record<Action, string> = {
@@ -55,6 +61,8 @@ export const DEFAULT_KEYS: Record<Action, string> = {
   unlockPriority: 'KeyL',
   centerBase: 'KeyV',
   help: 'KeyH',
+  cycleTime: 'KeyE',
+  cycleSeason: 'KeyY',
   menu: 'Escape',
 };
 
@@ -70,10 +78,13 @@ export interface Settings {
   crtOverlay: boolean;
   uiScale: number; // 1..1.5
   lang: Lang;
+  /** visual only: never affects the simulation */
+  timeOfDay: TimeSetting;
+  season: Season;
   keys: Record<Action, string>;
 }
 
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 export function defaultSettings(): Settings {
   const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,9 +97,11 @@ export function defaultSettings(): Settings {
     voiceVolume: 0.6,
     fxIntensity: reduced ? 0.3 : 0.8,
     reduceFlashing: reduced,
-    crtOverlay: true,
+    crtOverlay: false,
     uiScale: 1,
     lang: 'zh',
+    timeOfDay: 'auto',
+    season: 'autumn',
     keys: { ...DEFAULT_KEYS },
   };
 }
@@ -100,6 +113,8 @@ export function sanitizeSettings(raw: unknown): Settings {
   const o = raw as Partial<Settings>;
   const num = (v: unknown, lo: number, hi: number, def: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def);
   const keys = { ...d.keys };
+  // v1 → v2: the full-screen CRT filter is now off by default (it blurred the 3D view)
+  const v1 = o.schemaVersion === 1;
   if (o.keys && typeof o.keys === 'object') {
     for (const a of ACTIONS) {
       const k = (o.keys as Record<string, unknown>)[a];
@@ -115,9 +130,11 @@ export function sanitizeSettings(raw: unknown): Settings {
     voiceVolume: num(o.voiceVolume, 0, 1, d.voiceVolume),
     fxIntensity: num(o.fxIntensity, 0, 1, d.fxIntensity),
     reduceFlashing: typeof o.reduceFlashing === 'boolean' ? o.reduceFlashing : d.reduceFlashing,
-    crtOverlay: typeof o.crtOverlay === 'boolean' ? o.crtOverlay : d.crtOverlay,
+    crtOverlay: !v1 && typeof o.crtOverlay === 'boolean' ? o.crtOverlay : d.crtOverlay,
     uiScale: num(o.uiScale, 1, 1.5, d.uiScale),
     lang: o.lang === 'en' ? 'en' : 'zh',
+    timeOfDay: TIME_VALUES.includes(o.timeOfDay as TimeSetting) ? (o.timeOfDay as TimeSetting) : d.timeOfDay,
+    season: SEASON_VALUES.includes(o.season as Season) ? (o.season as Season) : d.season,
     keys,
   };
 }
