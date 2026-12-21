@@ -1,13 +1,15 @@
 /** Tiny WebGL pass for the radar: barrel distortion, scanlines, chroma fringe, flicker. */
 export interface CrtGl {
-  render(src: HTMLCanvasElement, time: number, reduceFlashing: boolean): void;
+  /** `plain` skips the CRT look (Seoul theme) and only masks the disc. */
+  render(src: HTMLCanvasElement, time: number, reduceFlashing: boolean, plain?: boolean): void;
   dispose(): void;
 }
 
 const VS = `attribute vec2 p; varying vec2 uv; void main(){ uv = p * 0.5 + 0.5; uv.y = 1.0 - uv.y; gl_Position = vec4(p, 0.0, 1.0); }`;
-const FS = `precision mediump float; uniform sampler2D t; uniform float time; uniform float flick; uniform float res; varying vec2 uv;
+const FS = `precision mediump float; uniform sampler2D t; uniform float time; uniform float flick; uniform float res; uniform float plain; varying vec2 uv;
 void main(){
   vec2 c = uv - 0.5; float d = dot(c, c);
+  if (plain > 0.5) { gl_FragColor = length(c) > 0.5 ? vec4(0.0) : texture2D(t, uv); return; }
   vec2 u = 0.5 + c * (1.0 + 0.12 * d);
   if (length(c) > 0.5) { gl_FragColor = vec4(0.0); return; }
   vec3 col = vec3(texture2D(t, u + c * 0.004).r, texture2D(t, u).g, texture2D(t, u - c * 0.004).b);
@@ -45,8 +47,9 @@ export function createCrtGl(canvas: HTMLCanvasElement): CrtGl | null {
   const uT = gl.getUniformLocation(prog, 'time');
   const uF = gl.getUniformLocation(prog, 'flick');
   const uR = gl.getUniformLocation(prog, 'res');
+  const uP = gl.getUniformLocation(prog, 'plain');
   return {
-    render(src, time, reduce) {
+    render(src, time, reduce, plain = false) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(prog);
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -57,6 +60,7 @@ export function createCrtGl(canvas: HTMLCanvasElement): CrtGl | null {
       gl.uniform1f(uT, time);
       gl.uniform1f(uF, reduce ? 0 : 1);
       gl.uniform1f(uR, canvas.height / 2.2);
+      gl.uniform1f(uP, plain ? 1 : 0);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

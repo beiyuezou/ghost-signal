@@ -33,6 +33,7 @@ export function FleetPanel() {
               key={d.id}
               className={`drone ${sel ? 'sel' : ''} ${d.fault ? 'fault' : ''} ${lost ? 'lost' : ''}`}
               style={{ ['--c' as string]: hex(KIND_COLOR[d.kind] ?? 0xffffff) }}
+              data-kind={d.kind}
               data-testid={`drone-${d.id}`}
               draggable={live && !lost}
               onDragStart={(e) => {

@@ -4,6 +4,8 @@ export type Quality = 'low' | 'medium' | 'high';
 export type Lang = 'zh' | 'en';
 export type TimeSetting = 'auto' | 'dawn' | 'day' | 'dusk' | 'night';
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+/** UI skin: 'seoul' (frosted glass, default) or 'crt' (the original green terminal). */
+export type Theme = 'seoul' | 'crt';
 const TIME_VALUES: readonly TimeSetting[] = ['auto', 'dawn', 'day', 'dusk', 'night'];
 const SEASON_VALUES: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 
@@ -76,6 +78,7 @@ export interface Settings {
   fxIntensity: number; // 0..1, 0 disables glitch effects
   reduceFlashing: boolean;
   crtOverlay: boolean;
+  theme: Theme;
   uiScale: number; // 1..1.5
   lang: Lang;
   /** visual only: never affects the simulation */
@@ -98,6 +101,7 @@ export function defaultSettings(): Settings {
     fxIntensity: reduced ? 0.3 : 0.8,
     reduceFlashing: reduced,
     crtOverlay: false,
+    theme: 'seoul',
     uiScale: 1,
     lang: 'zh',
     timeOfDay: 'auto',
@@ -131,6 +135,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     fxIntensity: num(o.fxIntensity, 0, 1, d.fxIntensity),
     reduceFlashing: typeof o.reduceFlashing === 'boolean' ? o.reduceFlashing : d.reduceFlashing,
     crtOverlay: !v1 && typeof o.crtOverlay === 'boolean' ? o.crtOverlay : d.crtOverlay,
+    theme: o.theme === 'crt' || o.theme === 'seoul' ? o.theme : d.theme,
     uiScale: num(o.uiScale, 1, 1.5, d.uiScale),
     lang: o.lang === 'en' ? 'en' : 'zh',
     timeOfDay: TIME_VALUES.includes(o.timeOfDay as TimeSetting) ? (o.timeOfDay as TimeSetting) : d.timeOfDay,

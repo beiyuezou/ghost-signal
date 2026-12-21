@@ -107,6 +107,13 @@ describe('settings v2', () => {
     expect(s.season).toBe('autumn');
   });
 
+  it('theme: Seoul by default, CRT kept when saved, junk rejected', () => {
+    expect(defaultSettings().theme).toBe('seoul');
+    expect(sanitizeSettings({ schemaVersion: 2 }).theme).toBe('seoul');
+    expect(sanitizeSettings({ schemaVersion: 2, theme: 'crt' }).theme).toBe('crt');
+    expect(sanitizeSettings({ schemaVersion: 2, theme: 'vaporwave' }).theme).toBe('seoul');
+  });
+
   it('keeps valid v2 values and rejects junk', () => {
     expect(sanitizeSettings({ schemaVersion: 2, crtOverlay: true, timeOfDay: 'dusk', season: 'winter' })).toMatchObject({ crtOverlay: true, timeOfDay: 'dusk', season: 'winter' });
     expect(sanitizeSettings({ schemaVersion: 2, timeOfDay: 'noon', season: 'monsoon' })).toMatchObject({ timeOfDay: 'auto', season: 'autumn' });

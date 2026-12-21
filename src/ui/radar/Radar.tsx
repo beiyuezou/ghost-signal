@@ -8,6 +8,7 @@ import { bearing, SWEEP_TICKS } from '../../sim/signals/radar';
 import { getRenderer } from '../../game/session';
 import { useStore, useT } from '../../state/store';
 import { createCrtGl, type CrtGl } from './crtGl';
+import { RADAR } from '../theme';
 
 const SIZE = 320;
 const TAU = Math.PI * 2;
@@ -45,6 +46,8 @@ export function Radar() {
     const draw = (now: number) => {
       const st = useStore.getState();
       const snap = st.snap;
+      const pal = RADAR[st.settings.theme];
+      const plain = st.settings.theme === 'seoul';
       if (snap) {
         if (snap.tick !== lastTick) {
           lastTick = snap.tick;
@@ -61,9 +64,11 @@ export function Radar() {
         const toPx = (x: number, z: number): [number, number] => [cx + (x - base.x) * k, cx + (z - base.z) * k];
 
         // phosphor decay
-        pctx.globalCompositeOperation = 'source-over';
-        pctx.fillStyle = `rgba(0, 6, 2, ${st.settings.reduceFlashing ? 0.025 : 0.035})`;
+        // (destination-out fades blips to transparent, so the layer works over a light disc too)
+        pctx.globalCompositeOperation = 'destination-out';
+        pctx.fillStyle = `rgba(0, 0, 0, ${st.settings.reduceFlashing ? 0.025 : 0.035})`;
         pctx.fillRect(0, 0, S, S);
+        pctx.globalCompositeOperation = 'source-over';
         // contacts swept between prevAngle and angle get a fresh blip
         const swept = (b: number) => {
           const a0 = prevAngle;
@@ -78,8 +83,8 @@ export function Radar() {
           const b = bearing(base, s.pos);
           if (!swept(b)) continue;
           const [x, y] = toPx(s.pos.x, s.pos.z);
-          const col = s.state === 'CONFIRMED' ? '#39ff6a' : s.state === 'GHOST' ? '#7ff6ff' : s.state === 'DETECTED' ? (s.suspectedGhost ? '#7ff6ff' : '#ffb000') : 'rgba(150,150,150,0.7)';
-          pctx.shadowBlur = 14 * dpr;
+          const col = s.state === 'CONFIRMED' ? pal.confirmed : s.state === 'GHOST' ? pal.ghost : s.state === 'DETECTED' ? (s.suspectedGhost ? pal.ghost : pal.detected) : pal.stale;
+          pctx.shadowBlur = pal.glow * dpr;
           pctx.shadowColor = col;
           pctx.fillStyle = col;
           pctx.strokeStyle = col;
@@ -118,16 +123,16 @@ export function Radar() {
           const z = Math.floor(i / n) * SECTOR_SIZE + 5;
           if (!swept(bearing(base, { x, y: 0, z }))) continue;
           const [px, py] = toPx(x, z);
-          pctx.fillStyle = `rgba(255, 70, 30, ${0.25 + f * 0.35})`;
+          pctx.fillStyle = `rgba(${pal.fire}, ${0.25 + f * 0.35})`;
           pctx.fillRect(px - 3 * dpr, py - 3 * dpr, 6 * dpr, 6 * dpr);
         }
         prevAngle = angle;
 
         // compose
         cctx.globalCompositeOperation = 'source-over';
-        cctx.fillStyle = '#010702';
+        cctx.fillStyle = pal.bg;
         cctx.fillRect(0, 0, S, S);
-        cctx.strokeStyle = 'rgba(57,255,106,0.22)';
+        cctx.strokeStyle = pal.ring;
         cctx.lineWidth = 1 * dpr;
         for (let i = 1; i <= 4; i++) {
           cctx.beginPath();
@@ -142,21 +147,21 @@ export function Radar() {
         cctx.stroke();
         // city outline
         const [x0, y0] = toPx(0, 0);
-        cctx.strokeStyle = 'rgba(57,255,106,0.12)';
+        cctx.strokeStyle = pal.outline;
         cctx.strokeRect(x0, y0, W * k, W * k);
         cctx.drawImage(persist, 0, 0);
         // sweep wedge
         const grd = cctx.createConicGradient ? cctx.createConicGradient(angle - 0.9, cx, cx) : null;
         if (grd) {
-          grd.addColorStop(0, 'rgba(57,255,106,0)');
-          grd.addColorStop(0.143, 'rgba(57,255,106,0.28)');
-          grd.addColorStop(0.1432, 'rgba(57,255,106,0)');
+          grd.addColorStop(0, `rgba(${pal.sweep},0)`);
+          grd.addColorStop(0.143, `rgba(${pal.sweep},${plain ? 0.18 : 0.28})`);
+          grd.addColorStop(0.1432, `rgba(${pal.sweep},0)`);
           cctx.fillStyle = grd;
           cctx.beginPath();
           cctx.arc(cx, cx, R, 0, TAU);
           cctx.fill();
         }
-        cctx.strokeStyle = 'rgba(160,255,190,0.95)';
+        cctx.strokeStyle = pal.beam;
         cctx.lineWidth = 2 * dpr;
         cctx.beginPath();
         cctx.moveTo(cx, cx);
@@ -166,10 +171,10 @@ export function Radar() {
         for (const d of snap.drones) {
           if (d.state === 'LOST') continue;
           const [x, y] = toPx(d.pos.x, d.pos.z);
-          cctx.fillStyle = d.fault ? '#ffb000' : '#d8ffe2';
+          cctx.fillStyle = d.fault ? pal.fault : pal.drone;
           cctx.fillRect(x - 1.5 * dpr, y - 1.5 * dpr, 3 * dpr, 3 * dpr);
         }
-        cctx.fillStyle = '#39ff6a';
+        cctx.fillStyle = pal.base;
         cctx.beginPath();
         cctx.arc(cx, cx, 3 * dpr, 0, TAU);
         cctx.fill();
@@ -179,7 +184,7 @@ export function Radar() {
         cctx.arc(cx, cx, R + 4 * dpr, 0, TAU);
         cctx.fill();
         cctx.globalCompositeOperation = 'source-over';
-        if (crt) crt.render(comp, now / 1000, st.settings.reduceFlashing);
+        if (crt) crt.render(comp, now / 1000, st.settings.reduceFlashing, plain);
         else ctx2d?.drawImage(comp, 0, 0);
       }
       raf = requestAnimationFrame(draw);
@@ -220,7 +225,7 @@ export function Radar() {
   return (
     <div className="panel radar" data-testid="radar">
       <canvas ref={glRef} onClick={onClick} aria-label={t('radar')} data-testid="radar-canvas" />
-      <span className="rlabel">§00 {t('radar')}</span>
+      <span className="rlabel"><span className="code">§00</span> {t('radar')}</span>
       <span className="rinfo">4s/REV</span>
     </div>
   );

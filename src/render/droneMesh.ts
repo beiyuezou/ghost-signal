@@ -125,6 +125,7 @@ export function createDrones(): DroneLayer {
     picks.push(pick);
     const labelEl = document.createElement('div');
     labelEl.className = 'gs-label gs-label-drone';
+    labelEl.dataset.kind = d.kind;
     labelEl.style.setProperty('--c', `#${color.toString(16).padStart(6, '0')}`);
     const label = new CSS2DObject(labelEl);
     label.position.set(0, 4.5, 0);

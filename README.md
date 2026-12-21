@@ -30,6 +30,8 @@ Desktop Chrome / Edge / Firefox / Safari. Mobile shows a "please use a desktop b
 | Scene `E` / `Y` | `E` cycles the time of day (auto · dawn · day · dusk · night), `Y` cycles the season. The **环境 / Scene** button in the top bar opens scenic presets (Halloween night, cherry blossom day, summer sky, fireflies, autumn dusk, first snow, snowy night). Auto follows the game clock from midnight to dawn. Scenery is visual only: it never changes the simulation, score or replays. |
 | Black box `B` | Filter by source/type. While paused or after the debrief, drag the timeline to replay any moment. |
 
+Interface style: **首尔 · 玻璃 / Seoul glass** (default: frosted cards, Pretendard, soft palette) or **复古 CRT / Retro CRT** (the original green terminal). Switch on the main menu (top right) or in Settings.
+
 Score = rescued × 100 + remaining-vitality bonus − crashed drones × 150 − missions wasted on ghosts × 30.
 A rescue rate ≥ 60 % unlocks the next level. All keys can be rebound in Settings (`H` shows the list).
 
@@ -63,9 +65,9 @@ Specs live in `.kiro/specs/ghost-signal/` (requirements, design, tasks, open que
 npm run test        # unit + 12 property tests (200 runs each) + headless full levels
 npm run typecheck
 npm run lint
-npm run e2e         # Playwright: scene panel/presets/hotkeys, tutorial, level 1 → debrief → export → import → verified replay, settings, HUD @1280×800 & 1920×1080, perf
+npm run e2e         # Playwright: UI theme switch, scene panel/presets/hotkeys, tutorial, level 1 → debrief → export → import → verified replay, settings, HUD @1280×800 & 1920×1080, perf
 npm run balance     # 100 seeds × 3 levels after the fairness check: worst seed ≥ 25 %, mean within 40–85 %
-npm run size        # initial gzip payload ≤ 2.5 MB (currently ≈ 0.41 MB)
+npm run size        # initial gzip payload ≤ 2.5 MB (currently ≈ 0.46 MB)
 ```
 Test-only URL switches: `?e2e=1&turbo=N` (N ticks per frame + read-only `window.__gs`), `?force=mobile|nowebgl|desktop`.
 Screenshot switches: `?hud=0` hides the HUD, `?cam=hero` starts on a low drone shot from the base.

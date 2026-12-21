@@ -4,12 +4,15 @@ import { ensureAudio } from '../../game/session';
 import { deserializeReplay } from '../../sim/blackbox/serialize';
 import { useStore, useT } from '../../state/store';
 import { launch, randomSeed } from '../actions';
+import { Icon } from '../Icon';
 
 export function MainMenu() {
   const t = useT();
   const progress = useStore((s) => s.progress);
   const lang = useStore((s) => s.settings.lang);
   const reduce = useStore((s) => s.settings.reduceFlashing);
+  const theme = useStore((s) => s.settings.theme);
+  const update = useStore((s) => s.updateSettings);
   const set = useStore((s) => s.set);
   const toast = useStore((s) => s.toast);
   const [seeds, setSeeds] = useState<Record<string, string>>({});
@@ -39,6 +42,10 @@ export function MainMenu() {
     <div className="screen" data-testid="main-menu">
       <div className="screen-bg" />
       <div className="menu">
+        <div className="theme-switch" role="group" aria-label={t('theme')}>
+          <button className={`btn sm ${theme === 'seoul' ? 'on' : ''}`} onClick={() => update({ theme: 'seoul' })} data-testid="menu-theme-seoul">{t('themeSeoul')}</button>
+          <button className={`btn sm ${theme === 'crt' ? 'on' : ''}`} onClick={() => update({ theme: 'crt' })} data-testid="menu-theme-crt">{t('themeCrt')}</button>
+        </div>
         <h1 className={`logo ${reduce ? '' : 'glitch'}`}>GHOST&nbsp;SIGNAL</h1>
         <p className="subtitle">{t('subtitle')}</p>
         <div className="drill-banner">⚠ {t('drillNoticeLong')}</div>
@@ -64,7 +71,7 @@ export function MainMenu() {
                     {unlocked ? (
                       <>
                         <button className="btn amber" onClick={() => go(l.id, l.defaultSeed)} data-testid={`start-${l.id}`}>
-                          {t('start')} ▸
+                          {t('start')} <Icon name="play" size="0.75em" />
                         </button>
                         <label className="muted" style={{ fontSize: '0.875rem' }}>
                           {t('seed')}{' '}
@@ -73,15 +80,15 @@ export function MainMenu() {
                             inputMode="numeric"
                             value={seeds[l.id] ?? String(l.defaultSeed)}
                             onChange={(e) => setSeeds({ ...seeds, [l.id]: e.target.value.replace(/\D/g, '').slice(0, 10) })}
-                            style={{ width: '7rem', background: '#020', color: 'inherit', border: '1px solid rgba(57,255,106,0.4)', font: 'inherit', padding: '0.1rem 0.3rem' }}
+                            className="seed-input"
                             aria-label={`${l.name[lang]} ${t('seed')}`}
                           />
                         </label>
-                        <button className="btn sm" onClick={() => setSeeds({ ...seeds, [l.id]: String(randomSeed()) })} title={t('randomSeed')}>⟳</button>
+                        <button className="btn sm" onClick={() => setSeeds({ ...seeds, [l.id]: String(randomSeed()) })} title={t('randomSeed')} aria-label={t('randomSeed')}><Icon name="refresh" /></button>
                         {best && <span className="muted" style={{ fontSize: '0.875rem' }}>{t('best')} {best.score}</span>}
                       </>
                     ) : (
-                      <span className="muted">🔒 {t('locked')} · {t('unlockHint')}</span>
+                      <span className="muted lockline"><Icon name="lock" /> {t('locked')} · {t('unlockHint')}</span>
                     )}
                   </div>
                 </div>
@@ -93,20 +100,20 @@ export function MainMenu() {
               <span className="n">00</span> {progress.tutorialDone ? t('tutorialReplay') : t('tutorial')}
             </button>
             <button className="btn menu-btn" onClick={() => set({ modal: 'replays' })} data-testid="open-replays">
-              <span className="n">◉</span> {t('replays')}
+              <span className="n"><Icon name="replay" /></span> {t('replays')}
             </button>
             <button className="btn menu-btn" onClick={() => file.current?.click()} data-testid="import-replay">
-              <span className="n">⇪</span> {t('importReplay')}
+              <span className="n"><Icon name="upload" /></span> {t('importReplay')}
             </button>
             <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void onImport(e.target.files?.[0])} data-testid="import-file" />
             <button className="btn menu-btn" onClick={() => set({ modal: 'settings' })} data-testid="open-settings">
-              <span className="n">⚙</span> {t('settings')}
+              <span className="n"><Icon name="settings" /></span> {t('settings')}
             </button>
             <button className="btn menu-btn" onClick={() => set({ modal: 'help' })}>
-              <span className="n">?</span> {t('help')}
+              <span className="n"><Icon name="help" /></span> {t('help')}
             </button>
-            <div className="panel" style={{ padding: '0.8rem 1rem', fontSize: '0.9rem' }}>
-              <div className="amber display" style={{ fontSize: '1.3rem' }}>CREW · {t('credits')}</div>
+            <div className="panel credit">
+              <div className="amber display credit-h">CREW · {t('credits')}</div>
               <p className="muted" style={{ margin: '0.3rem 0 0' }}>
                 {lang === 'zh'
                   ? '指挥 AI 由 Triage · Dispatcher · Navigator · Watchdog 四个代理组成，致敬 Kiro Crew。全部 3D 资产与音效均为程序化生成。'

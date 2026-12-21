@@ -83,6 +83,11 @@ Post: Render → Bloom (high) → Night vision | Thermal (heat-layer RT + ironbo
 `ground.ts` 绘制地面、空气透视淡出、夜间钠灯光斑；`trees.ts` 按季节实例化树木。
 光照与颜色对照 `refs/` 中的参考照片调校（world-taste 方法），代码中以 `refs/...` 注释标明依据。
 
+### 5.10.2 界面主题（R22）
+`settings.theme` → `<html data-theme>`。`styles.css` 是 CRT 基础样式；`theme-seoul.css` 的规则全部以
+`[data-theme='seoul']` 为前缀覆盖，所以 CRT 不受影响。画布绘制的雷达使用 `src/ui/theme.ts` 的调色板，
+首尔风格下跳过 CRT 着色器（`plain`）。Pretendard 以 Latin 子集内置（`scripts/subset-pretendard.sh`，每个字重约 19 KB）。
+
 ## 5.11–5.13
 VT323 + IBM Plex Mono (+ Noto Sans SC subset fallback for CJK), palette per spec. Web Audio synthesis only.
 `idb` with stores `kv` (progress, settings), `replays` (last 10), `errors`; progress schema v2 with v1 migration.
