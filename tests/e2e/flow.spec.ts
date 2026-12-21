@@ -92,7 +92,7 @@ test('R14.3 settings persist across reloads; R17.1 reduce flashing removes flash
   if (!(await flash.isChecked())) await flash.check();
   await page.getByTestId('settings-close').click();
   await expect(page.locator('body')).toHaveClass(/reduce-flash/);
-  await expect(page.locator('.crt-overlay')).not.toHaveClass(/flicker/);
+  await expect(page.locator('.crt-overlay.flicker')).toHaveCount(0);
   await expect(page.locator('.logo')).not.toHaveClass(/glitch/);
   await page.reload();
   await expect(page.getByTestId('start-level1')).toContainText('Deploy');

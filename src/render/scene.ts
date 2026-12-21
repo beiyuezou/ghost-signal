@@ -27,6 +27,9 @@ import { createGlitchPass } from './post/glitch';
 import { createNightVisionPass } from './post/nightVision';
 import { createThermalPass } from './post/thermal';
 import { createSky, MOON_DIR } from './sky';
+import { Environment } from './environment';
+import { resolveEnv, type EnvState } from './envModel';
+import { createVegetation, type Vegetation } from './trees';
 import { disposeObject, LAYER_HEAT, LAYER_PICK } from './util';
 
 export interface PickHandlers {
@@ -49,8 +52,9 @@ export class Renderer implements RenderTarget {
   private crt!: ShaderPass;
   private heatRT = new THREE.WebGLRenderTarget(640, 360);
   private sky = createSky();
-  private moonLight = new THREE.DirectionalLight(0xa9bcff, 2.2);
-  private hemi = new THREE.HemisphereLight(0x3a4a8a, 0x120d08, 2.6);
+  private env: Environment | null = null;
+  private veg: Vegetation | null = null;
+  private envSig = '';
   private world: THREE.Group | null = null;
   private city: CityMeshes | null = null;
   private ground: GroundMeshes | null = null;
@@ -84,7 +88,7 @@ export class Renderer implements RenderTarget {
     container.appendChild(this.labels.domElement);
     this.scene.fog = new THREE.FogExp2(0x0a0b18, 0.0018);
     this.scene.background = new THREE.Color(0x020308);
-    this.scene.add(this.sky.mesh, this.sky.moon, this.hemi, this.moonLight, this.moonLight.target);
+    this.scene.add(this.sky.mesh, this.sky.moon);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     const el = this.gl.domElement;
@@ -106,22 +110,19 @@ export class Renderer implements RenderTarget {
     this.markers = createMarkers();
     this.drones = createDrones();
     this.bursts = createBursts();
-    this.world.add(this.ground.group, this.city.group, this.hazards.group, this.markers.group, this.drones.group, this.bursts.group);
+    this.veg = createVegetation(s);
+    this.world.add(this.ground.group, this.veg.group, this.city.group, this.hazards.group, this.markers.group, this.drones.group, this.bursts.group);
     this.scene.add(this.world);
     this.cityRef = s.city;
     this.rig?.dispose();
     this.rig = new CameraRig(this.gl.domElement, W);
     this.rig.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.rig.startIntro(new THREE.Vector3(s.city.base.x, 0, s.city.base.z));
-    this.moonLight.position.copy(MOON_DIR).multiplyScalar(400).add(new THREE.Vector3(W / 2, 0, W / 2));
-    this.moonLight.target.position.set(W / 2, 0, W / 2);
-    const sc = this.moonLight.shadow.camera;
-    sc.left = sc.bottom = -W * 0.75;
-    sc.right = sc.top = W * 0.75;
-    sc.near = 10;
-    sc.far = 1200;
-    this.moonLight.shadow.mapSize.set(2048, 2048);
-    this.moonLight.shadow.bias = -0.0008;
+    const baseV = new THREE.Vector3(s.city.base.x, 0, s.city.base.z);
+    if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('cam') === 'hero') this.rig.heroShot(baseV);
+    else this.rig.startIntro(baseV);
+    this.env?.dispose();
+    this.env = new Environment(this.gl, this.scene, W);
+    this.envSig = '';
     this.buildComposer();
     this.applyQuality(useStore.getState().settings.quality, true);
     this.resize();
@@ -129,9 +130,11 @@ export class Renderer implements RenderTarget {
 
   private buildComposer(): void {
     this.composer?.dispose();
-    this.composer = new EffectComposer(this.gl);
+    // multisampled HDR target: post-processing otherwise loses the canvas MSAA (jagged edges)
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: this.quality === 'low' ? 0 : 4 });
+    this.composer = new EffectComposer(this.gl, rt);
     this.composer.addPass(new RenderPass(this.scene, this.rig.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(640, 360), 0.85, 0.55, 0.62);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(640, 360), 0.45, 0.5, 0.95);
     this.composer.addPass(this.bloom);
     this.nv = createNightVisionPass();
     this.thermal = createThermalPass(this.heatRT.texture);
@@ -149,7 +152,7 @@ export class Renderer implements RenderTarget {
     this.quality = q;
     const dpr = window.devicePixelRatio || 1;
     this.gl.setPixelRatio(q === 'low' ? 1 : q === 'medium' ? Math.min(dpr, 1.5) : Math.min(dpr, 2));
-    const shadows = q === 'high';
+    const shadows = q !== 'low';
     if (this.gl.shadowMap.enabled !== shadows) {
       this.gl.shadowMap.enabled = shadows;
       this.scene.traverse((o) => {
@@ -157,9 +160,10 @@ export class Renderer implements RenderTarget {
         if (m) m.needsUpdate = true;
       });
     }
-    this.moonLight.castShadow = shadows;
+    this.envSig = '';
     this.hazards?.setLightCount(q === 'low' ? 2 : q === 'medium' ? 5 : 8);
-    if (this.bloom) this.bloom.enabled = q === 'high';
+    if (this.bloom) this.bloom.enabled = q !== 'low';
+    if (this.composer && force === false) this.buildComposer();
     this.resize();
   }
 
@@ -244,6 +248,9 @@ export class Renderer implements RenderTarget {
     }
     this.rig.update(dt);
     const cam = this.rig.camera;
+    this.applyEnv(cur, set.timeOfDay, set.season);
+    this.env?.update(this.time, target, cur.wind);
+    this.veg?.update(this.time);
     this.sky.update(this.time);
     this.sky.mesh.position.copy(cam.position);
     this.sky.moon.position.copy(cam.position).addScaledVector(MOON_DIR, 1500);
@@ -288,6 +295,28 @@ export class Renderer implements RenderTarget {
     this.calls = this.gl.info.render.calls;
     this.labels.render(this.scene, cam);
     this.onFrameHook?.(cam, cur);
+  }
+
+  /** Resolve time of day + season (visual only) and push it into every layer when it changes. */
+  private applyEnv(cur: WorldState, time: Parameters<typeof resolveEnv>[0], season: Parameters<typeof resolveEnv>[1]): void {
+    if (!this.env) return;
+    const cfg = cur.config;
+    const clockHour = cfg.durationTicks > 0 ? (cur.tick / cfg.durationTicks) * 6 : (cur.tick / 1200) % 24;
+    const e = resolveEnv(time, season, clockHour);
+    const sig = `${time}|${season}|${Math.round(e.hour * 30)}|${this.quality}`;
+    if (sig === this.envSig) return;
+    this.envSig = sig;
+    this.env.apply(e, this.quality !== 'low');
+    this.sky.setNight(1 - e.day);
+    this.city?.setEnv(e);
+    this.ground?.setEnv(e, this.env.sunDir);
+    this.veg?.setEnv(e);
+    if (this.bloom) this.bloom.strength = e.palette.bloom;
+  }
+
+  /** Current environment (for UI / tests). */
+  get environment(): EnvState | null {
+    return this.env?.current ?? null;
   }
 
   // ---- picking
@@ -348,6 +377,7 @@ export class Renderer implements RenderTarget {
     this.rig?.dispose();
     this.composer?.dispose();
     this.heatRT.dispose();
+    this.env?.dispose();
     this.gl.dispose();
     el.remove();
     this.labels.domElement.remove();

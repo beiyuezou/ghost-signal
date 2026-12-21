@@ -17,6 +17,9 @@ import { PauseMenu } from './menus/PauseMenu';
 import { Results } from './menus/Results';
 import { getLevel } from '../config/levels';
 
+/** `?hud=0`: clean frames for screenshots and recordings (the scene keeps running). */
+const HUD_HIDDEN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hud') === '0';
+
 export function GameView() {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
@@ -58,7 +61,7 @@ export function GameView() {
   const tutorial = launchInfo ? getLevel(launchInfo.levelId).tutorial : false;
   const finished = snap ? snap.status !== 'running' : false;
   return (
-    <div className="gs-game" data-testid="game">
+    <div className={HUD_HIDDEN ? 'gs-game nohud' : 'gs-game'} data-testid="game">
       <div ref={ref} style={{ position: 'absolute', inset: 0 }} />
       {loading && !snap && (
         <div className="screen" data-testid="loading">

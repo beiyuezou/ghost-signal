@@ -3,6 +3,8 @@ import { ACTIONS, DEFAULT_KEYS, keyLabel, type Action, type Quality } from '../.
 import { ACTION_LABEL } from '../../i18n';
 import { setVolumes } from '../../audio/synth';
 import { useStore, useT } from '../../state/store';
+import { SEASONS, TIMES } from '../../render/envModel';
+import { SEASON_LABEL, TIME_LABEL } from '../hud/EnvPanel';
 
 export function SettingsModal() {
   const t = useT();
@@ -77,6 +79,18 @@ export function SettingsModal() {
             <label>{t('crtOverlay')}</label>
             <input type="checkbox" checked={s.crtOverlay} onChange={(e) => update({ crtOverlay: e.target.checked })} />
             {range(t('uiScale'), s.uiScale, (v) => update({ uiScale: v }), 1, 1.5, 0.05, 'ui-scale')}
+            <label>{s.lang === 'zh' ? '时间' : 'Time of day'}</label>
+            <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
+              {TIMES.map((v) => (
+                <button key={v} className={`btn sm ${s.timeOfDay === v ? 'on' : ''}`} onClick={() => update({ timeOfDay: v })}>{TIME_LABEL[s.lang][v]}</button>
+              ))}
+            </div>
+            <label>{s.lang === 'zh' ? '季节' : 'Season'}</label>
+            <div style={{ display: 'flex', gap: '0.3rem' }}>
+              {SEASONS.map((v) => (
+                <button key={v} className={`btn sm ${s.season === v ? 'on' : ''}`} onClick={() => update({ season: v })}>{SEASON_LABEL[s.lang][v]}</button>
+              ))}
+            </div>
             <label>{t('language')}</label>
             <div style={{ display: 'flex', gap: '0.3rem' }}>
               <button className={`btn sm ${s.lang === 'zh' ? 'on' : ''}`} onClick={() => update({ lang: 'zh' })}>中文</button>

@@ -75,7 +75,8 @@ button { font: inherit; color: inherit; }
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas: 'top top top' 'left center right' 'left bottom right';
 }
-.gs-top { grid-area: top; }
+/* the top bar's dropdown (env panel) must sit above the side columns */
+.gs-top { grid-area: top; position: relative; z-index: 5; }
 .gs-left { grid-area: left; display: flex; flex-direction: column; min-height: 0; gap: 0.6rem; }
 .gs-right { grid-area: right; display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; }
 .gs-center { grid-area: center; position: relative; min-height: 0; }
@@ -282,3 +283,19 @@ button { font: inherit; color: inherit; }
 .helpgrid { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1.2rem; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
 @media (max-width: 1100px) { .gs-hud { grid-template-columns: 17rem 1fr 16rem; } .menu-grid, .results { grid-template-columns: 1fr; } }
+
+/* environment picker */
+.envpanel { position: absolute; top: calc(100% + 0.5rem); right: 0; width: 25rem; z-index: 30; }
+.envpanel .body { padding: 0.5rem 0.7rem 0.7rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.envpanel .lbl { color: var(--muted); font-size: 0.875rem; margin-top: 0.2rem; }
+.envpanel .row { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.envpanel .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+.envpanel .preset { text-transform: none; text-align: left; }
+.envpanel .note { font-size: 0.875rem; margin: 0.3rem 0 0; }
+
+/* ?hud=0 recording mode */
+.gs-game.nohud .gs-hud,
+.gs-game.nohud .gs-labels,
+.gs-game.nohud > .panel {
+  display: none !important;
+}
