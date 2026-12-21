@@ -7,6 +7,7 @@ import { goHome, releaseDrone } from './drones/motion';
 import { THERMAL_COOLDOWN_TICKS, thermalScan } from './signals/ghost';
 import type { Command, EventSource, Mission, WorldState } from './types';
 import { AUTO_ALERT_DELAY } from './crew/watchdog';
+import { releaseControl, setInput, startAction, takeControl, validatePilot } from './pilot/pilot';
 
 const VETO_TICKS = 150;
 
@@ -52,6 +53,7 @@ export function validateCommand(s: WorldState, cmd: Command): string | null {
       if (!d || d.state === 'LOST') return '无人机不可用';
       if (d.state === 'IDLE' || d.state === 'CHARGING') return '无人机已在基地';
       if (d.state === 'FAULT') return '数据链中断，需先重连';
+      if (d.state === 'MANUAL') return '正在手动驾驶（按 P 交还 AI）';
       if (d.fault?.kind === 'COMMS_LAG') return '通讯延迟，指令无法送达';
       return null;
     }
@@ -71,6 +73,13 @@ export function validateCommand(s: WorldState, cmd: Command): string | null {
     }
     case 'SET_MODE':
       return cmd.mode === s.mode ? '已处于该模式' : null;
+    case 'PILOT_TAKE':
+    case 'PILOT_RELEASE':
+    case 'PILOT_INPUT':
+    case 'PILOT_ACT':
+      return validatePilot(s, cmd);
+    default:
+      return '未知指令';
   }
 }
 
@@ -168,6 +177,18 @@ export function applyCommand(c: Ctx, cmd: Command, source: EventSource = 'PLAYER
     case 'SET_MODE':
       s.mode = cmd.mode;
       for (const a of s.alerts) if (!a.resolved) a.autoAt = cmd.mode === 'AUTO' ? s.tick + AUTO_ALERT_DELAY : -1;
+      break;
+    case 'PILOT_TAKE':
+      takeControl(c, cmd.target);
+      break;
+    case 'PILOT_RELEASE':
+      releaseControl(c, 'PLAYER');
+      break;
+    case 'PILOT_INPUT':
+      setInput(c, cmd.input);
+      break;
+    case 'PILOT_ACT':
+      startAction(c);
       break;
   }
 }

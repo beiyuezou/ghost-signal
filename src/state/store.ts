@@ -74,6 +74,10 @@ export interface GameStore {
   tutorialStep: number;
   radarClicked: boolean;
   hoverGround: { x: number; z: number } | null;
+  /** piloting UI: vehicle picker open, chase camera on, game aborted (paused via Backspace) */
+  pickerOpen: boolean;
+  chaseCam: boolean;
+  aborted: boolean;
   result: ResultInfo | null;
   loading: boolean;
   modal: 'settings' | 'replays' | 'help' | null;
@@ -120,6 +124,9 @@ export const useStore = create<GameStore>((set, get) => ({
   tutorialStep: 0,
   radarClicked: false,
   hoverGround: null,
+  pickerOpen: false,
+  chaseCam: true,
+  aborted: false,
   result: null,
   loading: false,
   modal: null,

@@ -42,6 +42,8 @@ export function BlackBox() {
       if (e.tick > upTo) continue;
       if (srcSet && !srcSet.has(e.source)) continue;
       if (type && e.type !== type) continue;
+      // steering inputs are recorded for replays but would flood the terminal
+      if (e.type === 'COMMAND' && (e.payload as { command?: { t?: string } } | null)?.command?.t === 'PILOT_INPUT') continue;
       if (!type && !srcSet && (e.type === 'COMMAND' || e.type === 'DRONE_ON_TASK')) continue;
       evs.push(e);
     }

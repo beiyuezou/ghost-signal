@@ -29,7 +29,7 @@ export function scoreFromEvents(events: readonly BlackBoxEvent[]): number {
     if (e.type === 'VICTIM_EXTRACTED') {
       rescued++;
       vitalityBonus += ((e.payload as { vitality: number }).vitality ?? 0) * POINTS.vitalityFactor;
-    } else if (e.type === 'DRONE_LOST') crashed++;
+    } else if (e.type === 'DRONE_LOST' || e.type === 'UNIT_DOWN') crashed++;
     else if (e.type === 'GHOST_WASTE') ghostWaste++;
   }
   return totalScore({ rescued, vitalityBonus, crashed, ghostWaste });
@@ -45,4 +45,12 @@ export function stars(s: ScoreState): number {
   if (r >= 0.6) return 2;
   if (r >= 0.4) return 1;
   return 0;
+}
+
+/** Mission mode stars: finishing at all is 1, inside 75 % of the time 2, inside half the time 3. */
+export function missionStars(s: WorldState): number {
+  const cfg = s.config;
+  if (!cfg.objective || s.status !== 'won') return 0;
+  const used = s.endedAt / Math.max(1, cfg.durationTicks);
+  return used <= 0.5 ? 3 : used <= 0.75 ? 2 : 1;
 }

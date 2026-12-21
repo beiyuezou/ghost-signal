@@ -231,7 +231,9 @@ button { font: inherit; color: inherit; }
 .gs-label-signal[data-state='EXPIRED'] { color: var(--red); border-color: var(--red); }
 
 /* ---------- full screens ---------- */
-.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 2rem; }
+.screen { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 2rem; }
+/* centred when it fits, scrollable from the top when it does not (align-items: center would clip the top) */
+.screen > :not(.screen-bg) { margin-block: auto; }
 .screen-bg { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 120%, rgba(255, 110, 20, 0.22), transparent 60%), radial-gradient(ellipse at 50% -20%, rgba(80, 40, 140, 0.35), transparent 60%), var(--bg); z-index: -1; }
 .crt-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 100; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
 .crt-overlay::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55)); }
@@ -256,8 +258,8 @@ button { font: inherit; color: inherit; }
 .seed-input { width: 7rem; background: #020; color: inherit; border: 1px solid rgba(57, 255, 106, 0.4); font: inherit; padding: 0.1rem 0.3rem; }
 .credit { padding: 0.8rem 1rem; font-size: 0.9rem; }
 .credit-h { font-size: 1.3rem; }
-.menu { position: relative; }
-.theme-switch { position: absolute; top: -2.6rem; right: 0; display: flex; gap: 0.3rem; }
+.menu { position: relative; padding-top: 3rem; }
+.theme-switch { position: absolute; top: 0; right: 0; display: flex; gap: 0.3rem; }
 .icon { display: inline-block; vertical-align: -0.125em; flex: none; }
 .lockline { display: inline-flex; align-items: center; gap: 0.35rem; }
 .seg { display: flex; gap: 0.3rem; flex-wrap: wrap; }
@@ -307,3 +309,55 @@ button { font: inherit; color: inherit; }
 .gs-game.nohud > .panel {
   display: none !important;
 }
+
+/* ---------- piloting (R23) ---------- */
+.pilot { position: absolute; left: 0; bottom: 0; width: min(23rem, 46%); pointer-events: auto; z-index: 6; }
+.pilot-h { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.7rem 0.2rem; }
+.pilot-h .sp { flex: 1; }
+.pilot-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); }
+.pilot-stats { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; padding: 0.2rem 0.7rem; align-items: flex-end; }
+.pilot-stats .stat { display: flex; flex-direction: column; min-width: 4.2rem; }
+.pilot-stats .stat.big { flex: 1 0 100%; }
+.pilot-stats .k { font-size: 0.8rem; color: var(--muted); }
+.pilot-stats .v { font-family: var(--display); font-size: 1.6rem; line-height: 1.05; color: var(--green); }
+.pilot-stats .stat.big .v { font-size: 2.1rem; }
+.pilot-stats .v small { font-size: 0.85rem; color: var(--muted); }
+.pilot .meter { height: 5px; background: rgba(255, 255, 255, 0.1); margin-top: 0.25rem; overflow: hidden; }
+.pilot .meter i { display: block; height: 100%; background: var(--green); transition: width 0.1s linear; }
+.pilot .meter i.boost { background: linear-gradient(90deg, var(--amber), var(--red)); }
+.pilot .meter i.low { background: var(--red); }
+.pilot .meter i.mid { background: var(--amber); }
+.pilot-act { padding: 0.35rem 0.7rem; min-height: 2.4rem; display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; font-size: 0.9rem; }
+.pilot-act .btn { align-self: flex-start; text-transform: none; }
+.pilot-ctrls { display: flex; gap: 0.35rem; padding: 0.2rem 0.7rem 0.4rem; flex-wrap: wrap; }
+.pilot-ctrls .btn { touch-action: none; user-select: none; }
+.pilot-keys { font-size: 0.78rem; padding: 0 0.7rem 0.55rem; }
+.picker { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(36rem, 100%); max-height: 100%; overflow: auto; z-index: 25; pointer-events: auto; }
+.picker .body { padding: 0.4rem 0.8rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.picker .lbl { color: var(--muted); font-size: 0.85rem; margin-top: 0.2rem; }
+.picker .note { margin: 0; font-size: 0.85rem; }
+.vgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
+.vcard { appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: 0 0.5rem; padding: 0.5rem 0.6rem; border: 1px solid var(--green-dim); background: rgba(57, 255, 106, 0.05); }
+.vcard:hover:not(:disabled) { background: rgba(57, 255, 106, 0.14); }
+.vcard:disabled { opacity: 0.45; cursor: not-allowed; }
+.vcard.on { border-color: var(--amber); }
+.vcard .vg { grid-row: span 3; font-size: 1.4rem; color: var(--green); align-self: center; }
+.vcard .vn { font-weight: 600; }
+.vcard .vs { font-size: 0.78rem; color: var(--muted); }
+.abort-back { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.5); z-index: 45; pointer-events: auto; }
+.abort { width: min(27rem, 90vw); padding: 1.5rem 1.6rem 1.3rem; text-align: center; }
+.abort h2 { font-family: var(--display); font-size: 2rem; margin: 0.4rem 0 0.2rem; color: var(--amber); }
+.abort-icon { font-family: var(--display); font-size: 2.4rem; color: var(--amber); }
+.abort-acts { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 1rem; }
+.missions { padding: 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.missions-h { display: flex; flex-direction: column; gap: 0.1rem; }
+.missions-h .t { font-family: var(--display); font-size: 1.5rem; color: var(--green); }
+.missions-h .muted { font-size: 0.85rem; }
+.mission { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; border-top: 1px dashed rgba(57, 255, 106, 0.18); }
+.mission .mg { width: 2rem; text-align: center; font-size: 1.3rem; color: var(--amber); }
+.mission .mt { flex: 1; display: flex; flex-direction: column; font-size: 0.85rem; min-width: 0; }
+.mission .mt b { font-size: 1rem; }
+.gs-label-unit { border-color: var(--amber); color: #ffe1b0; }
+.gs-label-unit.sel { box-shadow: 0 0 0 1px currentColor, 0 0 12px currentColor; }
+.gs-label-unit.fault { color: var(--red); border-color: var(--red); }
+.gs-center.piloting .sensors { left: auto; right: 0; transform: none; }

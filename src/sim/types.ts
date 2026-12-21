@@ -117,7 +117,8 @@ export interface SosSignal {
   priority?: Priority;
 }
 
-export type VictimState = 'TRAPPED' | 'SUPPLIED' | 'EXTRACTED' | 'LOST';
+/** CARRIED: picked up by a piloted vehicle, on the way to base. */
+export type VictimState = 'TRAPPED' | 'SUPPLIED' | 'CARRIED' | 'EXTRACTED' | 'LOST';
 export interface Victim {
   id: string;
   pos: Vec3;
@@ -130,7 +131,8 @@ export interface Victim {
 }
 
 export type DroneKind = 'SCOUT' | 'COURIER' | 'LIFTER';
-export type DroneState = 'IDLE' | 'EN_ROUTE' | 'ON_TASK' | 'RETURNING' | 'CHARGING' | 'FAULT' | 'LOST';
+/** MANUAL: flown by the player (CREW and random faults leave it alone). */
+export type DroneState = 'IDLE' | 'EN_ROUTE' | 'ON_TASK' | 'RETURNING' | 'CHARGING' | 'FAULT' | 'LOST' | 'MANUAL';
 export type FaultKind = 'DISCONNECT' | 'GPS_DRIFT' | 'BATTERY_DROP' | 'COMMS_LAG';
 
 export interface Fault {
@@ -172,6 +174,66 @@ export interface Drone {
   distance: number;
   /** remaining yield ticks before trying to climb around a blocker */
   yieldTicks: number;
+  /** piloting only (absent until the player first flies this drone) */
+  heading?: Heading;
+  vel?: number;
+  kits?: number;
+  carrying?: string[];
+}
+
+/** Unit heading as a normalised ground-plane vector (avoids trig in the sim). */
+export interface Heading {
+  x: number;
+  z: number;
+}
+
+/** Ground rescue units, driven only by the player (CREW never dispatches them). */
+export type UnitKind = 'WALKER' | 'BIKE' | 'CAR';
+/** DOWN: overcome by fire or smoke, recovering at base. */
+export type UnitState = 'READY' | 'DOWN';
+
+export interface Unit {
+  id: string;
+  kind: UnitKind;
+  pos: Vec3;
+  home: Vec3;
+  heading: Heading;
+  /** signed forward speed, m/s */
+  speed: number;
+  health: number;
+  kits: number;
+  carrying: string[];
+  state: UnitState;
+  downUntil: Tick;
+}
+
+/** Keyboard state, sampled once per tick. Only changes are recorded as commands. */
+export interface PilotInput {
+  throttle: -1 | 0 | 1;
+  steer: -1 | 0 | 1;
+  /** drones only: climb / descend */
+  lift: -1 | 0 | 1;
+  boost: boolean;
+  brake: boolean;
+}
+
+export type PilotTarget = { kind: 'drone' | 'unit'; id: string };
+export type PilotActionKind = 'VERIFY' | 'DELIVER' | 'PICKUP';
+
+export interface PilotAction {
+  kind: PilotActionKind;
+  signalId: string;
+  startedAt: Tick;
+  until: Tick;
+}
+
+export interface PilotState {
+  target: PilotTarget | null;
+  input: PilotInput;
+  action: PilotAction | null;
+  /** set by the first PILOT_TAKE; until then units and pilot stay out of the state hash */
+  used: boolean;
+  stats: { verified: number; supplied: number; extracted: number };
 }
 
 export type MissionType = 'VERIFY' | 'SEARCH' | 'DELIVER' | 'EXTRACT' | 'RETURN';
@@ -202,7 +264,11 @@ export type Command =
   | { t: 'MARK_GHOST'; signalId: string }
   | { t: 'THERMAL_SCAN'; pos: Vec3 }
   | { t: 'RECONNECT'; droneId: string }
-  | { t: 'SET_MODE'; mode: 'AUTO' | 'MANUAL' };
+  | { t: 'SET_MODE'; mode: 'AUTO' | 'MANUAL' }
+  | { t: 'PILOT_TAKE'; target: PilotTarget }
+  | { t: 'PILOT_RELEASE' }
+  | { t: 'PILOT_INPUT'; input: PilotInput }
+  | { t: 'PILOT_ACT' };
 
 export type EventSource = 'PLAYER' | 'TRIAGE' | 'DISPATCHER' | 'NAVIGATOR' | 'WATCHDOG' | 'WORLD';
 
@@ -278,6 +344,8 @@ export interface WorldState {
   signals: SosSignal[];
   victims: Victim[];
   drones: Drone[];
+  units: Unit[];
+  pilot: PilotState;
   missions: Mission[];
   alerts: Alert[];
   wind: { dir: number; speed: number };

@@ -4,8 +4,11 @@ import level1 from './levels/level1.json';
 import level2 from './levels/level2.json';
 import level3 from './levels/level3.json';
 import endless from './levels/endless.json';
+import missionVerify from './levels/missionVerify.json';
+import missionSupply from './levels/missionSupply.json';
+import missionExtract from './levels/missionExtract.json';
 
-const RAW: unknown[] = [tutorial, level1, level2, level3, endless];
+const RAW: unknown[] = [tutorial, level1, level2, level3, endless, missionVerify, missionSupply, missionExtract];
 
 function loadAll(): LevelConfig[] {
   const out: LevelConfig[] = [];

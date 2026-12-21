@@ -2,7 +2,8 @@
 import { LEVELS, getLevel } from '../../config/levels';
 import { downloadText, getCtrl } from '../../game/session';
 import { serializeReplay } from '../../sim/blackbox/serialize';
-import { POINTS, rescueRate, stars } from '../../sim/scoring';
+import { missionStars, POINTS, rescueRate, stars } from '../../sim/scoring';
+import { objectiveProgress } from '../../sim/step';
 import type { BlackBoxEvent } from '../../sim/types';
 import { useStore, useT } from '../../state/store';
 import { launch, realTime } from '../actions';
@@ -44,7 +45,7 @@ export function Results() {
   const s = res.state;
   const cfg = getLevel(res.levelId);
   const rate = rescueRate(s.score);
-  const star = stars(s.score);
+  const star = cfg.objective ? missionStars(s) : stars(s.score);
   const won = s.status === 'won';
   const next = LEVELS.find((l) => l.unlockRequires === cfg.id && !l.endless);
   const nextUnlocked = next && progress.unlocked.includes(next.id);
@@ -65,8 +66,13 @@ export function Results() {
           </div>
           <div style={{ padding: '1rem 1.2rem' }}>
             <div className={`display ${won ? 'green' : 'amber'}`} style={{ fontSize: '2.2rem' }} data-testid="result-title">
-              {cfg.endless ? t('endlessOver') : won ? t('won') : t('lostTitle')}
+              {cfg.objective ? t(won ? 'objDone' : 'objFailed') : cfg.endless ? t('endlessOver') : won ? t('won') : t('lostTitle')}
             </div>
+            {cfg.objective && (
+              <div className="muted" data-testid="result-objective">
+                {t(`obj_${cfg.objective.kind}` as 'obj_VERIFY')} {Math.min(cfg.objective.count, objectiveProgress(s))}/{cfg.objective.count} · {realTime(s.endedAt)} / {realTime(cfg.durationTicks)}
+              </div>
+            )}
             <div className="stars" style={{ fontSize: '2.4rem' }} aria-label={`${t('stars')} ${star}/3`} data-testid="stars">
               {'★'.repeat(star)}
               <span className="muted">{'☆'.repeat(3 - star)}</span>
@@ -94,7 +100,7 @@ export function Results() {
             </table>
             {res.verified !== null && <p className={res.verified ? 'green' : 'red'}>{t(res.verified ? 'replayVerified' : 'replayMismatch')}</p>}
             <p className="muted" style={{ fontSize: '0.875rem' }}>{t('seed')}: {res.seed} · {t('drillNotice')}</p>
-            {!cfg.endless && !won && <p className="amber" style={{ fontSize: '0.9rem' }}>{t('unlockHint')}</p>}
+            {!cfg.endless && !cfg.objective && !won && <p className="amber" style={{ fontSize: '0.9rem' }}>{t('unlockHint')}</p>}
           </div>
         </div>
         <div className="panel">

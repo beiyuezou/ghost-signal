@@ -35,6 +35,18 @@ export function testLevel(over: Partial<LevelConfig> = {}): LevelConfig {
 const droneId = fc.constantFrom('S-1', 'S-2', 'C-3', 'L-4', 'L-5', 'X-9');
 const sigId = fc.integer({ min: 1, max: 40 }).map((n) => `S${n}`);
 const misId = fc.integer({ min: 1, max: 200 }).map((n) => `M${n}`);
+const tri = fc.constantFrom(-1, 0, 1) as fc.Arbitrary<-1 | 0 | 1>;
+const pilotTarget = fc.oneof(
+  fc.record({ kind: fc.constant('unit' as const), id: fc.constantFrom('W-1', 'B-1', 'V-1', 'V-9') }),
+  fc.record({ kind: fc.constant('drone' as const), id: droneId }),
+);
+/** Piloting commands (R23): taking a vehicle, steering, acting, handing back. */
+export const pilotArb: fc.Arbitrary<Command> = fc.oneof(
+  fc.record({ t: fc.constant('PILOT_TAKE' as const), target: pilotTarget }),
+  fc.constant<Command>({ t: 'PILOT_RELEASE' }),
+  fc.record({ t: fc.constant('PILOT_INPUT' as const), input: fc.record({ throttle: tri, steer: tri, lift: tri, boost: fc.boolean(), brake: fc.boolean() }) }),
+  fc.constant<Command>({ t: 'PILOT_ACT' }),
+);
 
 export const commandArb: fc.Arbitrary<Command> = fc.oneof(
   fc.constant<Command>({ t: 'ACCEPT_PLAN' }),
@@ -48,6 +60,8 @@ export const commandArb: fc.Arbitrary<Command> = fc.oneof(
   fc.record({ t: fc.constant('THERMAL_SCAN' as const), pos: fc.record({ x: fc.integer({ min: 0, max: 120 }), y: fc.constant(0), z: fc.integer({ min: 0, max: 120 }) }) }),
   fc.record({ t: fc.constant('RECONNECT' as const), droneId }),
   fc.record({ t: fc.constant('SET_MODE' as const), mode: fc.constantFrom('AUTO', 'MANUAL') as fc.Arbitrary<'AUTO'> }),
+  pilotArb,
+  pilotArb,
 );
 
 export const scheduleArb = (maxTick: number): fc.Arbitrary<Map<number, Command[]>> =>

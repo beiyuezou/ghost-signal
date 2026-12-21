@@ -30,6 +30,8 @@ import { createSky, MOON_DIR } from './sky';
 import { Environment } from './environment';
 import { resolveEnv, type EnvState } from './envModel';
 import { createVegetation, type Vegetation } from './trees';
+import { createUnitLayer, type UnitLayer } from './unitMesh';
+import { surfaceAlt } from '../sim/world/voxelGrid';
 import { disposeObject, LAYER_HEAT, LAYER_PICK } from './util';
 
 export interface PickHandlers {
@@ -61,6 +63,9 @@ export class Renderer implements RenderTarget {
   private hazards: HazardFx | null = null;
   private markers: Markers | null = null;
   private drones: DroneLayer | null = null;
+  private units: UnitLayer | null = null;
+  /** headlight of the piloted vehicle; always in the scene so materials never recompile */
+  private headlight = new THREE.SpotLight(0xfff0d8, 0, 70, 0.62, 0.55, 1.1);
   private bursts: FxBursts | null = null;
   private cityRef: unknown = null;
   private time = 0;
@@ -89,6 +94,7 @@ export class Renderer implements RenderTarget {
     this.scene.fog = new THREE.FogExp2(0x0a0b18, 0.0018);
     this.scene.background = new THREE.Color(0x020308);
     this.scene.add(this.sky.mesh, this.sky.moon);
+    this.scene.add(this.headlight, this.headlight.target);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     const el = this.gl.domElement;
@@ -109,9 +115,10 @@ export class Renderer implements RenderTarget {
     this.hazards = createHazards(s);
     this.markers = createMarkers();
     this.drones = createDrones();
+    this.units = createUnitLayer();
     this.bursts = createBursts();
     this.veg = createVegetation(s);
-    this.world.add(this.ground.group, this.veg.group, this.city.group, this.hazards.group, this.markers.group, this.drones.group, this.bursts.group);
+    this.world.add(this.ground.group, this.veg.group, this.city.group, this.hazards.group, this.markers.group, this.drones.group, this.units.group, this.bursts.group);
     this.scene.add(this.world);
     this.cityRef = s.city;
     this.rig?.dispose();
@@ -242,11 +249,19 @@ export class Renderer implements RenderTarget {
       this.lastShake = cur.lastShake.tick;
       this.rig.shake(cur.lastShake.magnitude * 2.5);
     }
-    if (st.following) {
-      const p = this.drones?.position(st.following);
-      if (p) this.rig.follow(p, dt);
+    this.units?.update(prev, cur, alpha, this.time, dt, { piloted: cur.pilot.target?.kind === 'unit' ? cur.pilot.target.id : null, reduceFlashing: set.reduceFlashing, lang: set.lang });
+    const pose = this.pilotPose(prev, cur, alpha);
+    if (pose && st.chaseCam) {
+      this.rig.chase(pose.pos, pose.yaw, pose.dist, pose.height, dt, (x, z) => surfaceAlt(cur.grid, x, z));
+    } else {
+      this.rig.endChase();
+      if (st.following) {
+        const p = this.drones?.position(st.following);
+        if (p) this.rig.follow(p, dt);
+      }
     }
     this.rig.update(dt);
+    this.updateHeadlight(pose);
     const cam = this.rig.camera;
     this.applyEnv(cur, set.timeOfDay, set.season);
     this.env?.update(this.time, target, cur.wind);
@@ -312,6 +327,47 @@ export class Renderer implements RenderTarget {
     this.ground?.setEnv(e, this.env.sunDir);
     this.veg?.setEnv(e);
     if (this.bloom) this.bloom.strength = e.palette.bloom;
+  }
+
+  /** Interpolated pose of whatever the player is piloting, plus chase-camera distances for it. */
+  private pilotPose(prev: WorldState, cur: WorldState, alpha: number): { pos: THREE.Vector3; yaw: number; dist: number; height: number; drone: boolean } | null {
+    const t = cur.pilot.target;
+    if (!t) return null;
+    if (t.kind === 'unit') {
+      const p = this.units?.pose(t.id);
+      const u = cur.units.find((x) => x.id === t.id);
+      if (!p || !u) return null;
+      const cam = u.kind === 'WALKER' ? [6.5, 2.8] : u.kind === 'BIKE' ? [8, 3.2] : [12, 4.6];
+      return { pos: p.pos, yaw: p.yaw, dist: cam[0] as number, height: cam[1] as number, drone: false };
+    }
+    const pos = this.drones?.position(t.id);
+    const d1 = cur.drones.find((x) => x.id === t.id);
+    if (!pos || !d1) return null;
+    const d0 = prev.drones.find((x) => x.id === t.id) ?? d1;
+    const h1 = d1.heading ?? { x: 0, z: 1 };
+    const h0 = d0.heading ?? h1;
+    const yaw = Math.atan2(h0.x + (h1.x - h0.x) * alpha, h0.z + (h1.z - h0.z) * alpha);
+    return { pos, yaw, dist: 16, height: 6, drone: true };
+  }
+
+  private updateHeadlight(pose: { pos: THREE.Vector3; yaw: number; drone: boolean } | null): void {
+    const night = 1 - (this.env?.current?.day ?? 0);
+    const l = this.headlight;
+    if (!pose || night < 0.25) {
+      l.intensity = 0;
+      return;
+    }
+    const fx = Math.sin(pose.yaw);
+    const fz = Math.cos(pose.yaw);
+    if (pose.drone) {
+      l.position.set(pose.pos.x + fx, pose.pos.y - 0.5, pose.pos.z + fz);
+      l.target.position.set(pose.pos.x + fx * 10, 0, pose.pos.z + fz * 10);
+    } else {
+      l.position.set(pose.pos.x + fx * 1.2, pose.pos.y + 1.4, pose.pos.z + fz * 1.2);
+      l.target.position.set(pose.pos.x + fx * 16, pose.pos.y, pose.pos.z + fz * 16);
+    }
+    l.target.updateMatrixWorld();
+    l.intensity = 120 * night;
   }
 
   /** Current environment (for UI / tests). */

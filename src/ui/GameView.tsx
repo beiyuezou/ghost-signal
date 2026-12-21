@@ -16,6 +16,9 @@ import { useHotkeys } from './hotkeys';
 import { PauseMenu } from './menus/PauseMenu';
 import { Results } from './menus/Results';
 import { getLevel } from '../config/levels';
+import { usePilotKeys } from './pilotKeys';
+import { PilotHud } from './pilot/PilotHud';
+import { AbortOverlay, VehiclePicker } from './pilot/VehiclePicker';
 
 /** `?hud=0`: clean frames for screenshots and recordings (the scene keeps running). */
 const HUD_HIDDEN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hud') === '0';
@@ -37,8 +40,19 @@ export function GameView() {
   const updateSettings = useStore((s) => s.updateSettings);
   const set = useStore((s) => s.set);
   const loading = useStore((s) => s.loading);
+  const pickerOpen = useStore((s) => s.pickerOpen);
+  const aborted = useStore((s) => s.aborted);
+  const piloting = useStore((s) => !!s.snap?.pilot.target);
   const showResults = screen === 'results';
   useHotkeys(!showResults);
+  usePilotKeys(!showResults);
+  // more road in view while driving: fold the black box away, bring it back afterwards
+  useEffect(() => {
+    if (!piloting) return;
+    const was = useStore.getState().blackBoxOpen;
+    set({ blackBoxOpen: false });
+    return () => set({ blackBoxOpen: was });
+  }, [piloting, set]);
 
   useEffect(() => {
     const el = ref.current;
@@ -79,13 +93,15 @@ export function GameView() {
           <div className="gs-left">
             <SignalList />
           </div>
-          <div className="gs-center">
+          <div className={piloting && !replayMode ? 'gs-center piloting' : 'gs-center'}>
             <PlanPanel />
             <AlertBar />
-            <Inspector />
+            {!(piloting && !replayMode) && <Inspector />}
             {!replayMode && !finished && <SensorBar />}
+            {piloting && !replayMode && !finished && <PilotHud />}
+            {pickerOpen && !replayMode && !finished && <VehiclePicker />}
             {thermal && <div className="hint">{t('thermalHint')}</div>}
-            {paused && !pauseMenu && !replayMode && !finished && viewTick === null && <div className="paused-tag">{t('paused')}</div>}
+            {paused && !pauseMenu && !aborted && !replayMode && !finished && viewTick === null && <div className="paused-tag">{t('paused')}</div>}
             {(viewTick !== null || replayMode) && <div className="replay-tag">◉ {t('replayView')}</div>}
             {replayProgress !== null && (
               <div className="paused-tag" style={{ color: 'var(--ghost)' }}>
@@ -120,6 +136,7 @@ export function GameView() {
           <button className="btn sm" onClick={() => { updateSettings({ autoQuality: false }); set({ perfHint: false }); }}>{t('dismiss')}</button>
         </div>
       )}
+      {aborted && !showResults && !finished && <AbortOverlay />}
       {pauseMenu && <PauseMenu />}
       {showResults && <Results />}
     </div>

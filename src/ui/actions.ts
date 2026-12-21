@@ -10,8 +10,10 @@ export function launch(levelId: string, seed: number, replay: ReplayFile | null 
   useStore.getState().set({ launch: { levelId, seed, replay, nonce: nonce++ }, screen: 'game', result: null, modal: null });
 }
 
+/** Queue a player command; null when accepted, otherwise the rejection reason. */
 export function cmd(c: Command): string | null {
-  return getCtrl()?.command(c) ?? 'no game';
+  const ctrl = getCtrl();
+  return ctrl ? ctrl.command(c) : 'no game';
 }
 
 /** Mission type a drone would perform on a signal when dragged onto it. */

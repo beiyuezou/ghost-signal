@@ -88,7 +88,9 @@ export function stepSignalLifecycle(c: Ctx): void {
     const vs = s.victims.filter((v) => v.signalId === sig.id);
     const alive = vs.filter((v) => v.state === 'TRAPPED' || v.state === 'SUPPLIED');
     if (alive.length) sig.vitalityEstimate = Math.min(...alive.map((v) => v.vitality));
-    if (alive.length === 0 && vs.length > 0) {
+    // people being carried to base keep the signal open until they arrive (or die)
+    const carried = vs.some((v) => v.state === 'CARRIED');
+    if (alive.length === 0 && vs.length > 0 && !carried) {
       const any = vs.some((v) => v.state === 'EXTRACTED');
       if (sig.state === 'HIDDEN') transition(c, sig, 'EXPIRED', 'SIGNAL_EXPIRED', {});
       else if (any) transition(c, sig, 'RESOLVED', 'SIGNAL_RESOLVED', {});

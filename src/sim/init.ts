@@ -2,6 +2,7 @@
 import type { LevelConfig } from '../config/levelSchema';
 import { closeCtx, makeCtx } from './ctx';
 import { createDrone } from './drones/drone';
+import { createUnits, emptyPilot } from './pilot/pilot';
 import { goalFor } from './crew/goals';
 import { planPath } from './crew/pathfinding';
 import { ignite } from './hazards/fire';
@@ -54,6 +55,8 @@ function generate(seed: number, cfg: LevelConfig, variant: number, attempt: numb
     signals: [],
     victims: [],
     drones: [],
+    units: createUnits(cfg, city),
+    pilot: emptyPilot(),
     missions: [],
     alerts: [],
     wind: { dir: 0, speed: 0 },

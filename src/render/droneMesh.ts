@@ -175,16 +175,18 @@ export function createDrones(): DroneLayer {
         const lost = d.state === 'LOST';
         v.root.position.copy(tmp);
         const mv = tmp.clone().sub(v.last);
-        if (mv.x * mv.x + mv.z * mv.z > 1e-4) v.yaw = Math.atan2(mv.x, mv.z);
+        if (d.state === 'MANUAL' && d.heading) v.yaw = Math.atan2(d.heading.x, d.heading.z);
+        else if (mv.x * mv.x + mv.z * mv.z > 1e-4) v.yaw = Math.atan2(mv.x, mv.z);
         v.last.copy(tmp);
-        const airborne = d.state === 'EN_ROUTE' || d.state === 'ON_TASK' || d.state === 'RETURNING' || d.state === 'FAULT';
+        const airborne = d.state === 'EN_ROUTE' || d.state === 'ON_TASK' || d.state === 'RETURNING' || d.state === 'FAULT' || d.state === 'MANUAL';
         v.body.rotation.set(lost ? 1.2 : airborne ? 0.12 : 0, v.yaw, lost ? 0.6 : 0);
         const map = (v.rotors.material as THREE.MeshBasicMaterial).map as THREE.Texture;
         if (!lost) map.rotation += dt * (airborne ? 40 : 6);
         v.rotors.visible = !lost;
         const strobeOn = opts.reduceFlashing ? true : Math.sin(time * 9 + d.idx) > 0.85;
-        v.strobe.visible = !lost && strobeOn;
-        v.beam.visible = (d.state === 'EN_ROUTE' || d.state === 'ON_TASK') && !lost;
+        // parked drones keep their strobes off: the chase camera passes right by the pads
+        v.strobe.visible = !lost && airborne && strobeOn;
+        v.beam.visible = (d.state === 'EN_ROUTE' || d.state === 'ON_TASK' || d.state === 'MANUAL') && !lost;
         (v.beam.material as THREE.ShaderMaterial).uniforms.uColor!.value.setHex(d.state === 'ON_TASK' ? 0xffffff : (KIND_COLOR[d.kind] ?? 0xffffff));
         v.ring.visible = d.state === 'FAULT' || !!d.fault || opts.selected === d.id;
         (v.ring.material as THREE.MeshBasicMaterial).color.setHex(d.fault ? 0xffb000 : 0x39ff6a);

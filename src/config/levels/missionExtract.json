@@ -1,0 +1,70 @@
+{
+  "id": "missionExtract",
+  "order": 12,
+  "name": {
+    "zh": "伤员转运",
+    "en": "Evacuation"
+  },
+  "brief": {
+    "zh": "把 3 位伤员亲自运回基地。救援车一次能载 3 人，步行能钻进瓦砾。",
+    "en": "Bring 3 injured people back to base yourself. The car carries three; on foot you can climb into the rubble."
+  },
+  "gridSize": 24,
+  "durationTicks": 4200,
+  "defaultSeed": 4441,
+  "collapseRatio": [
+    0.18,
+    0.24
+  ],
+  "drones": {
+    "SCOUT": 0,
+    "COURIER": 0,
+    "LIFTER": 1
+  },
+  "sites": 9,
+  "victimsPerSite": [
+    1,
+    3
+  ],
+  "ghostRatio": 0.1,
+  "signalPacing": {
+    "firstAt": 15,
+    "interval": [
+      90,
+      180
+    ]
+  },
+  "initialFires": 2,
+  "fireSpread": 0.003,
+  "wind": {
+    "speed": [
+      2,
+      4
+    ],
+    "shifts": 0
+  },
+  "aftershocks": {
+    "count": 0,
+    "firstAt": 99999,
+    "interval": [
+      1000,
+      2000
+    ]
+  },
+  "faultRatePerMin": 0,
+  "vitalityDecay": 0.03,
+  "defaultMode": "MANUAL",
+  "unlockRequires": null,
+  "tutorial": false,
+  "endless": false,
+  "units": {
+    "WALKER": 1,
+    "BIKE": 1,
+    "CAR": 1
+  },
+  "objective": {
+    "kind": "EXTRACT",
+    "count": 3,
+    "start": "CAR"
+  }
+}

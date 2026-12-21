@@ -35,6 +35,8 @@ export function canonicalState(s: WorldState): unknown {
     alerts: s.alerts,
     score: s.score,
     nav: s.pendingNav.map((r) => [r.id, r.droneId, r.applyAt, r.start, r.goal]),
+    // parked units never change until someone drives; leaving them out keeps older replay hashes valid
+    ...(s.pilot.used ? { units: s.units.map((u) => ({ ...u, speed: r4(u.speed), health: r4(u.health) })), pilot: s.pilot } : {}),
   };
 }
 

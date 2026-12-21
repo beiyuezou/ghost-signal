@@ -24,7 +24,21 @@ export interface LevelConfig {
   unlockRequires: string | null;
   tutorial: boolean;
   endless: boolean;
+  /** player-driven ground units parked at base (default 1 / 1 / 1) */
+  units?: { WALKER: number; BIKE: number; CAR: number };
+  /** mission mode: win by doing this yourself (piloted vehicles only) */
+  objective?: Objective;
 }
+
+export type ObjectiveKind = 'VERIFY' | 'SUPPLY' | 'EXTRACT';
+export interface Objective {
+  kind: ObjectiveKind;
+  count: number;
+  /** vehicle the player starts in */
+  start: 'WALKER' | 'BIKE' | 'CAR';
+}
+
+export const DEFAULT_UNITS = { WALKER: 1, BIKE: 1, CAR: 1 } as const;
 
 export type ValidationResult = { ok: true; value: LevelConfig } | { ok: false; errors: string[] };
 
@@ -82,6 +96,15 @@ const SCHEMA: Record<keyof LevelConfig, Check> = {
   unlockRequires: (v) => (v === null || typeof v === 'string' ? null : 'expected string|null'),
   tutorial: isBool,
   endless: isBool,
+  units: (v) => (v === undefined ? null : obj({ WALKER: isInt(0, 3), BIKE: isInt(0, 3), CAR: isInt(0, 3) })(v)),
+  objective: (v) =>
+    v === undefined
+      ? null
+      : obj({
+          kind: (k) => (k === 'VERIFY' || k === 'SUPPLY' || k === 'EXTRACT' ? null : 'expected VERIFY|SUPPLY|EXTRACT'),
+          count: isInt(1, 20),
+          start: (k) => (k === 'WALKER' || k === 'BIKE' || k === 'CAR' ? null : 'expected WALKER|BIKE|CAR'),
+        })(v),
 };
 
 export function validateLevel(raw: unknown): ValidationResult {

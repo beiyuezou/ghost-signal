@@ -5,6 +5,8 @@ import { deserializeReplay } from '../../sim/blackbox/serialize';
 import { useStore, useT } from '../../state/store';
 import { launch, randomSeed } from '../actions';
 import { Icon } from '../Icon';
+import { UNIT_GLYPH, UNIT_NAME } from '../../render/unitMesh';
+import { realTime } from '../actions';
 
 export function MainMenu() {
   const t = useT();
@@ -37,7 +39,8 @@ export function MainMenu() {
     }
   };
 
-  const levels = LEVELS.filter((l) => !l.tutorial);
+  const levels = LEVELS.filter((l) => !l.tutorial && !l.objective);
+  const missions = LEVELS.filter((l) => l.objective);
   return (
     <div className="screen" data-testid="main-menu">
       <div className="screen-bg" />
@@ -96,6 +99,31 @@ export function MainMenu() {
             })}
           </div>
           <div className="menu-col">
+            <div className="panel missions" data-testid="missions">
+              <div className="missions-h">
+                <span className="t">{t('missionMode')}</span>
+                <span className="muted">{t('missionHint')}</span>
+              </div>
+              {missions.map((l) => {
+                const o = l.objective!;
+                const best = progress.best[l.id];
+                return (
+                  <div key={l.id} className="mission" data-testid={`mission-${l.id}`}>
+                    <span className="mg" aria-hidden>{UNIT_GLYPH[o.start]}</span>
+                    <div className="mt">
+                      <b>{l.name[lang]}</b>
+                      <span className="muted">
+                        {t(`obj_${o.kind}` as 'obj_VERIFY')} ×{o.count} · {realTime(l.durationTicks)} · {t('startIn')} {UNIT_NAME[lang][o.start]}
+                        {best && <span className="stars"> {'★'.repeat(best.stars)}</span>}
+                      </span>
+                    </div>
+                    <button className="btn sm amber" onClick={() => go(l.id, l.defaultSeed)} data-testid={`start-${l.id}`}>
+                      {t('start')} <Icon name="play" size="0.75em" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
             <button className="btn menu-btn" onClick={() => go('tutorial', LEVELS[0]?.defaultSeed ?? 1)} data-testid="start-tutorial">
               <span className="n">00</span> {progress.tutorialDone ? t('tutorialReplay') : t('tutorial')}
             </button>

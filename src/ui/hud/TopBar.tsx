@@ -5,6 +5,8 @@ import { cmd, gameClock, realTime } from '../actions';
 import { getCtrl } from '../../game/session';
 import { useState } from 'react';
 import { EnvButton, EnvPanel } from './EnvPanel';
+import { objectiveProgress } from '../../sim/step';
+import { releaseAllKeys } from '../pilotKeys';
 
 export function TopBar() {
   const t = useT();
@@ -56,6 +58,17 @@ export function TopBar() {
         <span className="k">{t('lost')}</span>
         <span className="v red">{snap.score.lost}</span>
       </div>
+      {cfg.objective && (
+        <div className="cell objective" data-testid="objective">
+          <span className="k">
+            {t('objective')} · {t(`obj_${cfg.objective.kind}` as 'obj_VERIFY')}
+          </span>
+          <span className="v">
+            {Math.min(cfg.objective.count, objectiveProgress(snap))}
+            <span className="muted" style={{ fontSize: '1.1rem' }}>/{cfg.objective.count}</span>
+          </span>
+        </div>
+      )}
       <div className="grow" />
       {!replay && !finished && (
         <>
@@ -79,6 +92,23 @@ export function TopBar() {
             </button>
           </div>
         </>
+      )}
+      {!replay && !finished && (
+        <div className="ctrl">
+          <button
+            className={`btn sm ${snap.pilot.target ? 'on' : ''}`}
+            onClick={() => {
+              if (snap.pilot.target) {
+                releaseAllKeys();
+                cmd({ t: 'PILOT_RELEASE' });
+              } else set({ pickerOpen: !useStore.getState().pickerOpen });
+            }}
+            title={`${t('pilotBtn')} [${keyLabel(keys.pilot)}]`}
+            data-testid="pilot-btn"
+          >
+            {snap.pilot.target ? t('pilotRelease') : t('pilotBtn')} <span className="kbd">{keyLabel(keys.pilot)}</span>
+          </button>
+        </div>
       )}
       <div className="ctrl" style={{ position: 'relative' }}>
         <EnvButton open={envOpen} onToggle={() => setEnvOpen(!envOpen)} />

@@ -31,6 +31,9 @@ export function HelpModal() {
             ))}
           </div>
           <p className="muted">{t('dragHint')}</p>
+          <p className="muted">
+            {t('piloting')}：{t('pilotKeys')} · {t('droneKeys')}
+          </p>
         </div>
       </div>
     </div>

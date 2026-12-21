@@ -10,6 +10,7 @@ import { stepTriage } from './crew/triage';
 import { stepWatchdog } from './crew/watchdog';
 import { stepFaults } from './drones/faults';
 import { releaseDrone, stepDrones } from './drones/motion';
+import { stepPilot } from './pilot/pilot';
 import { stepAftershock, stepWind } from './hazards/aftershock';
 import { stepCollapse } from './hazards/collapse';
 import { stepFire } from './hazards/fire';
@@ -35,6 +36,8 @@ export function cloneState(p: WorldState): WorldState {
     signals: p.signals.map((x) => ({ ...x, priority: x.priority ? { ...x.priority } : undefined })),
     victims: p.victims.map((v) => ({ ...v })),
     drones: p.drones.map((d) => ({ ...d })),
+    units: p.units.map((u) => ({ ...u })),
+    pilot: { ...p.pilot },
     missions: p.missions.map((m) => ({ ...m })),
     alerts: p.alerts.map((a) => ({ ...a })),
     wind: { ...p.wind },
@@ -72,6 +75,7 @@ export function step(prev: WorldState, commands: readonly Command[] = [], navRes
   // drones
   stepFaults(c);
   stepDrones(c);
+  stepPilot(c);
   // CREW
   stepTriage(c);
   stepDispatcher(c);
@@ -122,7 +126,8 @@ function checkEnd(c: Ctx): void {
     s.aftershocksDone >= cfg.aftershocks.count;
   const timeUp = !cfg.endless && s.tick >= cfg.durationTicks;
   const endlessOver = cfg.endless && s.score.lost >= ENDLESS_LOSS;
-  if (!(timeUp || endlessOver || settled || allLost)) return;
+  const objDone = !!cfg.objective && objectiveProgress(s) >= cfg.objective.count;
+  if (!(timeUp || endlessOver || settled || allLost || objDone)) return;
 
   for (const sig of s.signals) if (!FINAL.has(sig.state)) transition(c, sig, 'EXPIRED', 'SIGNAL_EXPIRED', { atEnd: true });
   for (const m of s.missions) {
@@ -133,7 +138,7 @@ function checkEnd(c: Ctx): void {
   }
   for (const d of s.drones) d.missionId = undefined;
   const rate = rescueRate(s.score);
-  s.status = cfg.endless ? (s.score.lost >= ENDLESS_LOSS || allLost ? 'lost' : 'won') : rate >= WIN_RATE && !allLost ? 'won' : 'lost';
+  s.status = cfg.objective ? (objDone ? 'won' : 'lost') : cfg.endless ? (s.score.lost >= ENDLESS_LOSS || allLost ? 'lost' : 'won') : rate >= WIN_RATE && !allLost ? 'won' : 'lost';
   s.endedAt = s.tick;
   updateScore(s);
   c.emit('WORLD', 'LEVEL_END', {
@@ -144,6 +149,15 @@ function checkEnd(c: Ctx): void {
     crashed: s.score.crashed,
     ghostWaste: s.score.ghostWaste,
     score: s.score.total,
-    cause: timeUp ? 'DAWN' : endlessOver ? 'LOSSES' : allLost ? 'FLEET_LOST' : 'CLEARED',
+    cause: objDone ? 'OBJECTIVE' : timeUp ? 'DAWN' : endlessOver ? 'LOSSES' : allLost ? 'FLEET_LOST' : 'CLEARED',
+    ...(cfg.objective ? { objective: objectiveProgress(s) } : {}),
   });
+}
+
+/** Mission mode: how much of the objective the player has done personally. */
+export function objectiveProgress(s: WorldState): number {
+  const o = s.config.objective;
+  if (!o) return 0;
+  const st = s.pilot.stats;
+  return o.kind === 'VERIFY' ? st.verified : o.kind === 'SUPPLY' ? st.supplied : st.extracted;
 }
