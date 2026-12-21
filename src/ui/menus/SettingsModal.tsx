@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ACTIONS, DEFAULT_KEYS, keyLabel, type Action, type Quality } from '../../config/settings';
+import { ACTIONS, DEFAULT_KEYS, keyLabel, type Action, type Quality, type Theme } from '../../config/settings';
 import { ACTION_LABEL } from '../../i18n';
 import { setVolumes } from '../../audio/synth';
 import { useStore, useT } from '../../state/store';
@@ -60,6 +60,14 @@ export function SettingsModal() {
         </div>
         <div className="body scroll">
           <div className="form" style={{ padding: 0 }}>
+            <label>{t('theme')}</label>
+            <div className="seg">
+              {(['seoul', 'crt'] as Theme[]).map((th) => (
+                <button key={th} className={`btn sm ${s.theme === th ? 'on' : ''}`} onClick={() => update({ theme: th })} data-testid={`theme-${th}`}>
+                  {t(th === 'seoul' ? 'themeSeoul' : 'themeCrt')}
+                </button>
+              ))}
+            </div>
             <label>{t('quality')}</label>
             <div style={{ display: 'flex', gap: '0.3rem' }}>
               {(['low', 'medium', 'high'] as Quality[]).map((q) => (

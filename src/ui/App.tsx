@@ -69,6 +69,8 @@ export function App() {
     document.documentElement.style.setProperty('--ui-scale', String(settings.uiScale));
     document.documentElement.lang = settings.lang === 'zh' ? 'zh-CN' : 'en';
     document.body.classList.toggle('reduce-flash', settings.reduceFlashing);
+    document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.dataset.quality = settings.quality;
     setVolumes(settings.musicVolume, settings.sfxVolume, settings.voiceVolume);
   }, [settings]);
   return (

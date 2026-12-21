@@ -253,6 +253,14 @@ button { font: inherit; color: inherit; }
 .level-card .b { font-size: 0.9rem; color: var(--muted); }
 .level-card .row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 .stars { color: var(--amber); letter-spacing: 0.15em; }
+.seed-input { width: 7rem; background: #020; color: inherit; border: 1px solid rgba(57, 255, 106, 0.4); font: inherit; padding: 0.1rem 0.3rem; }
+.credit { padding: 0.8rem 1rem; font-size: 0.9rem; }
+.credit-h { font-size: 1.3rem; }
+.menu { position: relative; }
+.theme-switch { position: absolute; top: -2.6rem; right: 0; display: flex; gap: 0.3rem; }
+.icon { display: inline-block; vertical-align: -0.125em; flex: none; }
+.lockline { display: inline-flex; align-items: center; gap: 0.35rem; }
+.seg { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 .form { display: grid; grid-template-columns: 12rem 1fr; gap: 0.6rem 1rem; align-items: center; padding: 1rem; }
 .form input[type='range'] { width: 100%; accent-color: var(--green); }
 .form select, .form input[type='text'], .form input[type='number'] { background: #020; color: var(--ink); border: 1px solid var(--green-dim); padding: 0.3rem; font: inherit; }

@@ -1,0 +1,270 @@
+/*
+ * Seoul theme (default). Frosted-glass cards, large radii, soft shadows, generous spacing and a calm palette,
+ * in the style of Korean product UI (Toss, Kakao). Every rule is scoped to html[data-theme='seoul'], so the
+ * original CRT look in styles.css is untouched and stays available as a setting.
+ * Pretendard (OFL-1.1) is vendored as a Latin-only subset; Chinese falls back to Noto Sans SC / PingFang.
+ */
+@font-face { font-family: 'Pretendard'; font-weight: 400; font-display: swap; src: url('../assets/fonts/pretendard-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 600; font-display: swap; src: url('../assets/fonts/pretendard-latin-600.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 700; font-display: swap; src: url('../assets/fonts/pretendard-latin-700.woff2') format('woff2'); }
+
+[data-theme='seoul'] {
+  --bg: #f6f7fb;
+  --ink: #191f28;
+  --ink2: #4e5968;
+  --muted: #6b7684;
+  --line: rgba(25, 31, 40, 0.08);
+  --fill: #f2f4f6;
+  --fill-hover: #e5e8eb;
+  --green: #3182f6; /* primary */
+  --green-dim: rgba(49, 130, 246, 0.5);
+  --green-faint: rgba(49, 130, 246, 0.12);
+  --primary-press: #1b64da;
+  --primary-soft: #e8f3ff;
+  --mint: #0ca678;
+  --mint-soft: #e6fcf5;
+  --amber: #f76707;
+  --amber-soft: #fff4e6;
+  --red: #f04452;
+  --red-soft: #ffeef0;
+  --ghost: #7c3aed;
+  --ghost-soft: #f3efff;
+  --violet: #9c36b5;
+  --teal: #0c8599;
+  --panel: rgba(255, 255, 255, 0.8);
+  --shadow: 0 12px 32px rgba(17, 24, 39, 0.14), 0 1px 3px rgba(17, 24, 39, 0.06);
+  --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.07);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --sans: 'Pretendard', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --mono: var(--sans);
+  --display: var(--sans);
+  color-scheme: light;
+}
+[data-theme='seoul'] body { letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+[data-theme='seoul'] ::selection { background: var(--green); color: #fff; }
+[data-theme='seoul'] :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 8px; }
+[data-theme='seoul'] input[type='checkbox'], [data-theme='seoul'] input[type='range'] { accent-color: var(--green); }
+
+/* ---------- widgets ---------- */
+[data-theme='seoul'] .btn {
+  border: 0; border-radius: var(--radius-sm); background: var(--fill); color: var(--ink); text-transform: none;
+  letter-spacing: -0.01em; font-weight: 600; font-size: 0.92rem; padding: 0.45rem 0.95rem; min-height: 2.15rem;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+[data-theme='seoul'] .btn:hover:not(:disabled) { background: var(--fill-hover); color: var(--ink); box-shadow: none; }
+[data-theme='seoul'] .btn:active:not(:disabled) { transform: scale(0.97); }
+[data-theme='seoul'] .btn.on, [data-theme='seoul'] .btn.on:hover:not(:disabled) { background: var(--green); color: #fff; }
+[data-theme='seoul'] .btn.amber { border: 0; background: var(--amber-soft); color: var(--amber); }
+[data-theme='seoul'] .btn.amber:hover:not(:disabled) { background: #ffe8cc; color: var(--amber); box-shadow: none; }
+[data-theme='seoul'] .btn.red { border: 0; background: var(--red-soft); color: var(--red); }
+[data-theme='seoul'] .btn.red:hover:not(:disabled) { background: #ffdde1; color: var(--red); }
+[data-theme='seoul'] .btn.ghost { border: 0; background: var(--ghost-soft); color: var(--ghost); }
+[data-theme='seoul'] .btn.ghost:hover:not(:disabled) { background: #e5dbff; color: var(--ghost); }
+[data-theme='seoul'] .btn.sm { padding: 0.25rem 0.65rem; font-size: 0.84rem; min-height: 1.85rem; border-radius: 10px; }
+[data-theme='seoul'] .btn.big { font-family: var(--display); font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; padding: 0.7rem 1.6rem; border-radius: 16px; }
+[data-theme='seoul'] .kbd { border: 0; border-radius: 6px; background: rgba(25, 31, 40, 0.07); color: var(--muted); font-weight: 600; font-size: 0.76rem; padding: 0.05rem 0.42rem; }
+[data-theme='seoul'] .muted { color: var(--muted); }
+[data-theme='seoul'] .amber { color: var(--amber); }
+[data-theme='seoul'] .red { color: var(--red); }
+[data-theme='seoul'] .green { color: var(--mint); }
+[data-theme='seoul'] .ghostc { color: var(--ghost); }
+[data-theme='seoul'] .display { letter-spacing: -0.02em; font-weight: 700; }
+
+[data-theme='seoul'] .panel {
+  background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.75); border-radius: var(--radius);
+  backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow); overflow: hidden;
+}
+[data-theme='seoul'] .panel::before, [data-theme='seoul'] .panel::after { display: none; }
+/* frosted glass is costly on weak GPUs: low quality uses a plain opaque card */
+[data-theme='seoul'][data-quality='low'] .panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.95); }
+[data-theme='seoul'] .panel-h {
+  border-bottom: 0; background: none; font-family: var(--display); font-weight: 700; font-size: 1.02rem; letter-spacing: -0.02em;
+  color: var(--ink); text-transform: none; padding: 0.85rem 1rem 0.45rem; gap: 0.45rem;
+}
+[data-theme='seoul'] .panel-h .code, [data-theme='seoul'] .rlabel .code { display: none; }
+[data-theme='seoul'] .scroll { scrollbar-color: rgba(25, 31, 40, 0.18) transparent; }
+
+/* ---------- game layout ---------- */
+[data-theme='seoul'] .gs-hud { gap: 0.75rem; padding: 0.85rem; grid-template-columns: minmax(19rem, 21rem) 1fr minmax(18rem, 19.5rem); }
+[data-theme='seoul'] .topbar { height: 3.7rem; padding: 0 0.35rem; border-radius: 22px; overflow: visible; }
+[data-theme='seoul'] .topbar .cell { border-right: 0; padding: 0 0.85rem; position: relative; }
+[data-theme='seoul'] .topbar .cell + .cell::before { content: ''; position: absolute; left: 0; top: 30%; bottom: 30%; width: 1px; background: var(--line); }
+[data-theme='seoul'] .topbar .cell .k { font-size: 0.72rem; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 600; }
+[data-theme='seoul'] .topbar .cell .v { font-family: var(--display); font-weight: 700; font-size: 1.25rem; line-height: 1.15; color: var(--ink); letter-spacing: -0.02em; }
+[data-theme='seoul'] .topbar .brand { font-family: var(--display); font-weight: 700; font-size: 1.12rem; letter-spacing: -0.03em; color: var(--ink); text-shadow: none; padding: 0 0.9rem; }
+[data-theme='seoul'] .topbar .brand small { font-family: var(--sans); border: 0; border-radius: 999px; background: var(--amber-soft); color: var(--amber); font-size: 0.72rem; font-weight: 600; padding: 0.12rem 0.55rem; letter-spacing: 0; }
+[data-theme='seoul'] .topbar .ctrl { gap: 0.3rem; padding: 0 0.45rem; }
+[data-theme='seoul'] .dawnbar { height: 4px; border-radius: 99px; background: var(--line); }
+[data-theme='seoul'] .dawnbar i { border-radius: 99px; background: linear-gradient(90deg, #845ef7, #ff922b, #ffd43b); }
+
+/* signal cards */
+[data-theme='seoul'] .siglist .items, [data-theme='seoul'] .fleet .items { padding: 0.2rem 0.75rem 0.75rem; gap: 0.5rem; }
+[data-theme='seoul'] .sig, [data-theme='seoul'] .drone {
+  border: 0; border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); padding: 0.7rem 0.8rem; transition: box-shadow 0.15s, transform 0.15s;
+}
+[data-theme='seoul'] .sig:hover, [data-theme='seoul'] .drone:hover { box-shadow: 0 6px 18px rgba(17, 24, 39, 0.1); }
+[data-theme='seoul'] .sig.sel, [data-theme='seoul'] .drone.sel { box-shadow: 0 0 0 2px var(--green), 0 6px 18px rgba(49, 130, 246, 0.18); }
+[data-theme='seoul'] .sig.drop { box-shadow: 0 0 0 2px var(--amber), 0 6px 18px rgba(247, 103, 7, 0.2); }
+[data-theme='seoul'] .sig .glyph { border: 0; border-radius: 10px; width: 2rem; height: 2rem; font-size: 0.85rem; }
+[data-theme='seoul'] .sig[data-state='DETECTED'] .glyph { color: var(--amber); background: var(--amber-soft); transform: none; }
+[data-theme='seoul'] .sig[data-state='DETECTED'] .glyph span { transform: none; }
+[data-theme='seoul'] .sig[data-state='CONFIRMED'] .glyph { color: var(--mint); background: var(--mint-soft); }
+[data-theme='seoul'] .sig[data-state='GHOST'] .glyph { color: var(--ghost); background: var(--ghost-soft); border-radius: 50%; }
+[data-theme='seoul'] .sig[data-state='RESOLVED'] .glyph { color: var(--green); background: var(--primary-soft); border-radius: 50%; }
+[data-theme='seoul'] .sig[data-state='EXPIRED'] .glyph { color: var(--red); background: var(--red-soft); }
+[data-theme='seoul'] .sig.suspect .glyph { color: var(--ghost); background: var(--ghost-soft); box-shadow: inset 0 0 0 1.5px #b197fc; }
+[data-theme='seoul'] .sig .id { font-weight: 700; }
+[data-theme='seoul'] .sig .pr { font-family: var(--display); font-weight: 700; font-size: 1.35rem; color: var(--green); letter-spacing: -0.02em; }
+[data-theme='seoul'] .sig .meta { color: var(--muted); font-size: 0.8rem; }
+[data-theme='seoul'] .sig .reasons { color: var(--ink2); font-size: 0.8rem; }
+[data-theme='seoul'] .sig .bar, [data-theme='seoul'] .drone .bat { height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+[data-theme='seoul'] .sig .bar i { background: var(--mint); border-radius: 99px; }
+[data-theme='seoul'] .drone .bat i { background: var(--green); border-radius: 99px; }
+[data-theme='seoul'] .sig .bar i.low, [data-theme='seoul'] .drone .bat i.low { background: var(--red); }
+[data-theme='seoul'] .sig .bar i.mid, [data-theme='seoul'] .drone .bat i.mid { background: #ff922b; }
+[data-theme='seoul'] .mchip { border-left: 0; border-radius: 10px; background: var(--primary-soft); color: var(--primary-press); padding: 0.28rem 0.6rem; font-size: 0.8rem; font-weight: 600; }
+[data-theme='seoul'] .mchip.PROPOSED { background: var(--amber-soft); color: var(--amber); }
+[data-theme='seoul'] .mchip .x { color: var(--muted); }
+[data-theme='seoul'] .mchip .x:hover { color: var(--red); }
+
+/* fleet: the CRT kind colours are neon on black, so pick readable ones on white */
+[data-theme='seoul'] [data-kind='SCOUT'] { --c: #0ca678 !important; }
+[data-theme='seoul'] [data-kind='COURIER'] { --c: #3182f6 !important; }
+[data-theme='seoul'] [data-kind='LIFTER'] { --c: #7c3aed !important; }
+[data-theme='seoul'] .drone .id { font-weight: 700; }
+[data-theme='seoul'] .drone .st { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+[data-theme='seoul'] .drone .sub { color: var(--muted); font-size: 0.8rem; }
+[data-theme='seoul'] .drone.fault { box-shadow: 0 0 0 2px #ff922b, var(--shadow-sm); animation: faultring 1.2s ease-in-out infinite; }
+[data-theme='seoul'] .reduce-flash .drone.fault { animation: none; }
+@keyframes faultring { 50% { box-shadow: 0 0 0 2px #ff922b, 0 0 0 7px rgba(255, 146, 43, 0.2); } }
+
+/* radar */
+[data-theme='seoul'] .radar { padding: 0.7rem; }
+[data-theme='seoul'] .radar .rlabel { font-family: var(--display); font-weight: 700; font-size: 0.95rem; color: var(--ink); top: 0.8rem; left: 0.95rem; }
+[data-theme='seoul'] .radar .rinfo { color: var(--muted); font-size: 0.72rem; font-weight: 600; bottom: 0.8rem; right: 0.95rem; }
+
+/* black box */
+[data-theme='seoul'] .bb .frow { border-bottom: 1px solid var(--line); padding: 0.35rem 1rem 0.5rem; }
+[data-theme='seoul'] .bb .frow .btn.sm { min-height: 1.6rem; padding: 0 0.55rem; }
+[data-theme='seoul'] .bb .filters input { background: var(--fill); border: 0; border-radius: 8px; padding: 0.2rem 0.5rem; color: var(--ink); }
+[data-theme='seoul'] .bb .term { background: none; font-size: 0.8rem; padding: 0.4rem 1rem; }
+[data-theme='seoul'] .bb .line { border-radius: 6px; padding: 0 0.25rem; }
+[data-theme='seoul'] .bb .line:hover { background: rgba(49, 130, 246, 0.07); }
+[data-theme='seoul'] .src-PLAYER { color: var(--amber); }
+[data-theme='seoul'] .src-TRIAGE { color: var(--mint); }
+[data-theme='seoul'] .src-DISPATCHER { color: var(--green); }
+[data-theme='seoul'] .src-NAVIGATOR { color: var(--ghost); }
+[data-theme='seoul'] .src-WATCHDOG { color: var(--red); }
+[data-theme='seoul'] .src-WORLD { color: var(--teal); }
+[data-theme='seoul'] .src-SYSTEM { color: var(--ink2); }
+[data-theme='seoul'] .bb .line .src { font-weight: 600; }
+[data-theme='seoul'] .timeline { border-top: 1px solid var(--line); padding: 0.45rem 1rem 0.55rem; }
+[data-theme='seoul'] .timeline .tag { font-family: var(--display); font-weight: 700; font-size: 0.9rem; }
+
+/* floating cards */
+[data-theme='seoul'] .plan .items { padding: 0.2rem 0.8rem 0.4rem; gap: 0.35rem; }
+[data-theme='seoul'] .plan .pi { border-left: 0; border-radius: 10px; background: var(--amber-soft); padding: 0.35rem 0.6rem; font-size: 0.86rem; }
+[data-theme='seoul'] .plan .pi .r { color: var(--ink2); font-size: 0.8rem; }
+[data-theme='seoul'] .plan .cd, [data-theme='seoul'] .sensor .meter, [data-theme='seoul'] .progress { height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+[data-theme='seoul'] .plan .cd i { background: #ff922b; border-radius: 99px; }
+[data-theme='seoul'] .alert {
+  border: 0; border-radius: 16px; background: rgba(255, 255, 255, 0.94); box-shadow: inset 0 0 0 1.5px rgba(247, 103, 7, 0.35), var(--shadow);
+  padding: 0.65rem 0.85rem;
+}
+[data-theme='seoul'] .alert::before { display: none; }
+[data-theme='seoul'] .alert .h { color: var(--amber); font-weight: 700; }
+[data-theme='seoul'] .alert.glitchy { animation: rise 0.25s ease-out; }
+[data-theme='seoul'] .inspector .body { padding: 0.3rem 1rem 0.7rem; font-size: 0.88rem; gap: 0.25rem 0.8rem; }
+[data-theme='seoul'] .inspector .acts { padding: 0 1rem 0.8rem; }
+[data-theme='seoul'] .sensors { gap: 0.6rem; }
+[data-theme='seoul'] .sensor { border-radius: 16px; padding: 0.55rem 0.85rem; }
+[data-theme='seoul'] .sensor .n { font-weight: 600; font-size: 0.88rem; align-items: center; }
+[data-theme='seoul'] .sensor .meter i { background: var(--green); border-radius: 99px; }
+[data-theme='seoul'] .sensor.thermal .meter i { background: linear-gradient(90deg, #845ef7, #f04452, #ffd43b); }
+[data-theme='seoul'] .sensor.on { box-shadow: 0 0 0 2px var(--green), var(--shadow); }
+[data-theme='seoul'] .hint { border: 0; border-radius: 999px; background: rgba(25, 31, 40, 0.86); color: #fff; padding: 0.5rem 1.05rem; font-size: 0.85rem; font-weight: 500; }
+[data-theme='seoul'] .toast { border: 0; border-radius: 999px; background: rgba(25, 31, 40, 0.9); color: #fff; padding: 0.55rem 1.1rem; font-size: 0.9rem; font-weight: 500; box-shadow: var(--shadow); animation: rise 0.22s ease-out; }
+[data-theme='seoul'] .toast::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #8b95a1; margin-right: 0.55rem; vertical-align: 0.08em; }
+[data-theme='seoul'] .toast.warn, [data-theme='seoul'] .toast.danger, [data-theme='seoul'] .toast.ok { color: #fff; }
+[data-theme='seoul'] .toast.warn::before { background: #ff922b; }
+[data-theme='seoul'] .toast.danger::before { background: var(--red); }
+[data-theme='seoul'] .toast.ok::before { background: #20c997; }
+@keyframes rise { from { transform: translateY(6px); opacity: 0; } }
+[data-theme='seoul'] .paused-tag {
+  font-family: var(--display); font-weight: 700; font-size: 1.3rem; letter-spacing: 0; color: #fff; text-shadow: none;
+  background: rgba(25, 31, 40, 0.78); padding: 0.55rem 1.5rem; border-radius: 999px; backdrop-filter: blur(10px);
+}
+[data-theme='seoul'] .replay-tag { font-family: var(--display); font-weight: 700; font-size: 0.95rem; color: #fff; background: var(--ghost); padding: 0.35rem 0.95rem; border-radius: 999px; }
+
+/* 3D labels */
+[data-theme='seoul'] .gs-label {
+  font-family: var(--sans); font-size: 0.75rem; font-weight: 600; border: 0; border-radius: 999px; padding: 0.14rem 0.55rem;
+  background: rgba(255, 255, 255, 0.93); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+[data-theme='seoul'] .gs-label-drone { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--c), 0 2px 8px rgba(0, 0, 0, 0.28); }
+[data-theme='seoul'] .gs-label-drone .g { color: var(--c); }
+[data-theme='seoul'] .gs-label-drone .bat { color: var(--muted); }
+[data-theme='seoul'] .gs-label-drone.fault { box-shadow: inset 0 0 0 1.5px #ff922b, 0 2px 8px rgba(0, 0, 0, 0.28); }
+[data-theme='seoul'] .gs-label-drone .warn { color: var(--amber); }
+[data-theme='seoul'] .gs-label-drone.sel, [data-theme='seoul'] .gs-label-signal.sel { box-shadow: 0 0 0 2px var(--green), 0 4px 12px rgba(49, 130, 246, 0.45); }
+[data-theme='seoul'] .gs-label-signal[data-state='DETECTED'] { color: var(--amber); }
+[data-theme='seoul'] .gs-label-signal[data-state='SUSPECT'], [data-theme='seoul'] .gs-label-signal[data-state='GHOST'] { color: var(--ghost); background: rgba(243, 239, 255, 0.94); }
+[data-theme='seoul'] .gs-label-signal[data-state='CONFIRMED'] { color: var(--mint); }
+[data-theme='seoul'] .gs-label-signal[data-state='RESOLVED'] { color: var(--green); }
+[data-theme='seoul'] .gs-label-signal[data-state='EXPIRED'] { color: var(--red); }
+
+/* ---------- full screens ---------- */
+[data-theme='seoul'] .screen-bg {
+  background:
+    radial-gradient(55% 50% at 12% 8%, #e5dbff 0%, transparent 62%),
+    radial-gradient(45% 45% at 92% 18%, #ffe3d3 0%, transparent 62%),
+    radial-gradient(60% 55% at 62% 105%, #d3f9f1 0%, transparent 62%),
+    var(--bg);
+}
+[data-theme='seoul'] .menu { width: min(62rem, 100%); }
+[data-theme='seoul'] .logo {
+  font-family: var(--display); font-weight: 700; font-size: clamp(3rem, 7vw, 5.4rem); line-height: 1; letter-spacing: -0.045em;
+  text-shadow: none; background: linear-gradient(120deg, #191f28 35%, #7048e8 70%, #f76707); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+[data-theme='seoul'] .logo.glitch { animation: none; }
+[data-theme='seoul'] .subtitle { font-family: var(--display); font-weight: 600; font-size: 1.25rem; letter-spacing: -0.02em; color: var(--ink2); margin-top: 0.7rem; }
+[data-theme='seoul'] .drill-banner { border: 0; border-radius: 999px; background: var(--amber-soft); color: var(--amber); padding: 0.35rem 0.95rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0; }
+[data-theme='seoul'] .menu-grid { gap: 1rem; margin-top: 2.2rem; }
+[data-theme='seoul'] .menu-col { gap: 0.7rem; }
+[data-theme='seoul'] .menu-btn {
+  background: rgba(255, 255, 255, 0.82); border-radius: 16px; box-shadow: var(--shadow-sm); padding: 0.85rem 1.05rem; font-size: 1rem;
+  backdrop-filter: blur(12px);
+}
+[data-theme='seoul'] .menu-btn:hover:not(:disabled) { background: #fff; box-shadow: 0 8px 22px rgba(17, 24, 39, 0.1); transform: translateY(-1px); }
+[data-theme='seoul'] .menu-btn .n { font-family: var(--display); font-size: 0.95rem; font-weight: 700; color: var(--green); background: var(--primary-soft); width: 2.1rem; height: 2.1rem; border-radius: 10px; display: grid; place-items: center; flex: none; }
+[data-theme='seoul'] .level-card { padding: 1.1rem 1.25rem; gap: 0.45rem; }
+[data-theme='seoul'] .level-card.locked { opacity: 0.6; }
+[data-theme='seoul'] .level-card .t { font-family: var(--display); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.03em; color: var(--ink); }
+[data-theme='seoul'] .level-card .display.muted { font-size: 0.95rem !important; color: var(--green); }
+[data-theme='seoul'] .level-card .b { color: var(--ink2); font-size: 0.88rem; }
+[data-theme='seoul'] .level-card .btn.amber { background: var(--green); color: #fff; padding: 0.45rem 1.1rem; }
+[data-theme='seoul'] .level-card .btn.amber:hover:not(:disabled) { background: var(--primary-press); color: #fff; }
+[data-theme='seoul'] .stars { color: #fab005; }
+[data-theme='seoul'] .seed-input { background: var(--fill); border: 0; border-radius: 10px; padding: 0.35rem 0.6rem; color: var(--ink); }
+[data-theme='seoul'] .credit-h { font-size: 1rem; color: var(--amber); }
+[data-theme='seoul'] .credit { padding: 1rem 1.15rem; font-size: 0.88rem; }
+[data-theme='seoul'] .theme-switch { top: -2.9rem; background: rgba(255, 255, 255, 0.75); padding: 0.25rem; border-radius: 12px; box-shadow: var(--shadow-sm); gap: 0.2rem; }
+[data-theme='seoul'] .theme-switch .btn:not(.on) { background: transparent; }
+[data-theme='seoul'] .form select, [data-theme='seoul'] .form input[type='text'], [data-theme='seoul'] .form input[type='number'] { background: var(--fill); color: var(--ink); border: 0; border-radius: 10px; padding: 0.35rem 0.6rem; }
+[data-theme='seoul'] .modal-back { background: rgba(17, 24, 39, 0.32); backdrop-filter: blur(6px); }
+[data-theme='seoul'] .modal { background: rgba(255, 255, 255, 0.95); border-radius: 24px; }
+[data-theme='seoul'] .modal .body { padding: 0.6rem 1.3rem 1rem; }
+[data-theme='seoul'] .modal .foot { padding: 0.4rem 1.3rem 1.2rem; }
+[data-theme='seoul'] .warn-icon { color: var(--amber); }
+[data-theme='seoul'] .results .big { font-family: var(--display); font-weight: 700; font-size: 3.4rem; letter-spacing: -0.04em; color: var(--green); }
+[data-theme='seoul'] .results td { border-bottom: 1px solid var(--line); padding: 0.45rem 0.4rem; }
+[data-theme='seoul'] .results td.n { font-family: var(--display); font-weight: 700; font-size: 1.05rem; }
+[data-theme='seoul'] .moment { border-left: 0; border-radius: 12px; background: var(--fill); box-shadow: inset 3px 0 0 var(--green); padding: 0.5rem 0.75rem; }
+[data-theme='seoul'] .moment.bad { background: var(--red-soft); box-shadow: inset 3px 0 0 var(--red); }
+[data-theme='seoul'] .moment.ghost { background: var(--ghost-soft); box-shadow: inset 3px 0 0 var(--ghost); }
+[data-theme='seoul'] .tutorial .step { font-family: var(--display); font-weight: 700; font-size: 1rem; color: var(--green); }
+[data-theme='seoul'] .progress i { background: var(--green); border-radius: 99px; }
+[data-theme='seoul'] .loader { font-family: var(--display); font-weight: 700; font-size: 1.8rem; letter-spacing: -0.03em; color: var(--ink); }
+[data-theme='seoul'] .envpanel .lbl { font-weight: 600; font-size: 0.8rem; }
+[data-theme='seoul'] .envpanel .body { padding: 0.2rem 1rem 1rem; gap: 0.45rem; }
