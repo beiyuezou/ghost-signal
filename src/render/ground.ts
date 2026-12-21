@@ -305,7 +305,7 @@ export function createGround(s: WorldState): GroundMeshes {
   group.add(dish);
 
   const perimN = 24;
-  const perim = new THREE.InstancedMesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: 0x39ff6a }), perimN);
+  const perim = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color: 0x2fbf5a }), perimN); // small runway lights: they bloom into blobs at street level
   for (let i = 0; i < perimN; i++) {
     const a = (i / perimN) * Math.PI * 2;
     m4.makeTranslation(base.x + Math.cos(a) * 13, 0.6, base.z + Math.sin(a) * 13);

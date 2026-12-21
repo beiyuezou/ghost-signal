@@ -1,0 +1,70 @@
+{
+  "id": "missionSupply",
+  "order": 11,
+  "name": {
+    "zh": "生命补给",
+    "en": "Lifeline"
+  },
+  "brief": {
+    "zh": "开救援车送药，亲自给 4 位被困者送去补给。药品不够就回基地补。",
+    "en": "Drive the rescue car and get medkits to 4 trapped people yourself. Restock at base when you run out."
+  },
+  "gridSize": 24,
+  "durationTicks": 3600,
+  "defaultSeed": 3119,
+  "collapseRatio": [
+    0.18,
+    0.24
+  ],
+  "drones": {
+    "SCOUT": 0,
+    "COURIER": 0,
+    "LIFTER": 1
+  },
+  "sites": 9,
+  "victimsPerSite": [
+    1,
+    3
+  ],
+  "ghostRatio": 0.1,
+  "signalPacing": {
+    "firstAt": 15,
+    "interval": [
+      90,
+      180
+    ]
+  },
+  "initialFires": 2,
+  "fireSpread": 0.003,
+  "wind": {
+    "speed": [
+      2,
+      4
+    ],
+    "shifts": 0
+  },
+  "aftershocks": {
+    "count": 0,
+    "firstAt": 99999,
+    "interval": [
+      1000,
+      2000
+    ]
+  },
+  "faultRatePerMin": 0,
+  "vitalityDecay": 0.03,
+  "defaultMode": "MANUAL",
+  "unlockRequires": null,
+  "tutorial": false,
+  "endless": false,
+  "units": {
+    "WALKER": 1,
+    "BIKE": 1,
+    "CAR": 1
+  },
+  "objective": {
+    "kind": "SUPPLY",
+    "count": 4,
+    "start": "CAR"
+  }
+}

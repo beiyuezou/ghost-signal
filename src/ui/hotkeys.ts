@@ -7,6 +7,7 @@ import { useStore } from '../state/store';
 import { cmd } from './actions';
 import { nextOf, SEASONS, TIMES } from '../render/envModel';
 import { SEASON_LABEL, TIME_LABEL } from './hud/EnvPanel';
+import { isPiloting, PILOT_KEYS, releaseAllKeys, takeVehicle } from './pilotKeys';
 
 export function runAction(a: Action): void {
   const st = useStore.getState();
@@ -19,7 +20,24 @@ export function runAction(a: Action): void {
   switch (a) {
     case 'pause':
       if (st.replayMode || snap.status !== 'running') c.setReplayPlaying(!c.replayIsPlaying);
-      else st.set({ paused: !st.paused });
+      else st.set({ paused: !st.paused, aborted: false });
+      break;
+    case 'pilot':
+      if (!live) break;
+      if (snap.pilot.target) {
+        releaseAllKeys();
+        cmd({ t: 'PILOT_RELEASE' });
+      } else if (selDrone && selDrone.state !== 'LOST') takeVehicle('drone', selDrone.id);
+      else st.set({ pickerOpen: !st.pickerOpen });
+      break;
+    case 'abort':
+      // 中止 = pause with a resume card; pressing it again (or Space) continues
+      if (!live) break;
+      if (st.aborted) st.set({ aborted: false, paused: false });
+      else {
+        releaseAllKeys();
+        st.set({ aborted: true, paused: true, pickerOpen: false });
+      }
       break;
     case 'speed1':
       st.set({ speed: 1, paused: false });
@@ -118,6 +136,8 @@ export function runAction(a: Action): void {
     }
     case 'menu':
       if (st.modal) st.set({ modal: null });
+      else if (st.pickerOpen) st.set({ pickerOpen: false });
+      else if (st.aborted) st.set({ aborted: false, paused: false });
       else if (st.pauseMenu) st.set({ pauseMenu: false, paused: false });
       else if (live) st.set({ pauseMenu: true, paused: true });
       else st.set({ selected: null });
@@ -138,6 +158,8 @@ export function useHotkeys(enabled: boolean): void {
       const action = (Object.keys(keys) as Action[]).find((a) => keys[a] === e.code);
       if (!action) return;
       if (st.pauseMenu && action !== 'menu') return;
+      // while driving, WASD / E / Tab / V / Shift / X / Q / Z belong to the vehicle (see pilotKeys)
+      if (PILOT_KEYS.has(e.code) && isPiloting()) return;
       e.preventDefault();
       runAction(action);
     };

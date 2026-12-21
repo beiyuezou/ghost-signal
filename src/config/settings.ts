@@ -33,12 +33,14 @@ export type Action =
   | 'help'
   | 'cycleTime'
   | 'cycleSeason'
+  | 'pilot'
+  | 'abort'
   | 'menu';
 
 export const ACTIONS: readonly Action[] = [
   'pause', 'speed1', 'speed2', 'speed4', 'nightVision', 'thermal', 'follow', 'acceptPlan', 'toggleMode', 'blackBox',
   'recall', 'reconnect', 'markGhost', 'cancelMission', 'nextDrone', 'nextSignal', 'priorityUp', 'priorityDown',
-  'unlockPriority', 'centerBase', 'cycleTime', 'cycleSeason', 'help', 'menu',
+  'unlockPriority', 'centerBase', 'cycleTime', 'cycleSeason', 'pilot', 'abort', 'help', 'menu',
 ];
 
 export const DEFAULT_KEYS: Record<Action, string> = {
@@ -65,6 +67,8 @@ export const DEFAULT_KEYS: Record<Action, string> = {
   help: 'KeyH',
   cycleTime: 'KeyE',
   cycleSeason: 'KeyY',
+  pilot: 'KeyP',
+  abort: 'Backspace',
   menu: 'Escape',
 };
 
@@ -147,6 +151,6 @@ export function sanitizeSettings(raw: unknown): Settings {
 export function keyLabel(code: string): string {
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
-  const map: Record<string, string> = { Space: 'Space', Enter: 'Enter', Escape: 'Esc', Tab: 'Tab', BracketLeft: '[', BracketRight: ']', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
+  const map: Record<string, string> = { Space: 'Space', Enter: 'Enter', Escape: 'Esc', Tab: 'Tab', Backspace: 'Bksp', ShiftLeft: 'Shift', BracketLeft: '[', BracketRight: ']', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
   return map[code] ?? code;
 }

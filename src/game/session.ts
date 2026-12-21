@@ -7,7 +7,8 @@ import { saveReplay } from '../persistence/db';
 import { Renderer } from '../render/scene';
 import type { ReplayFile } from '../sim/blackbox/serialize';
 import { serializeReplay } from '../sim/blackbox/serialize';
-import { rescueRate, stars } from '../sim/scoring';
+import { missionStars, rescueRate, stars } from '../sim/scoring';
+import { UNIT_PREFIX } from '../sim/pilot/specs';
 import { THERMAL_RANGE } from '../sim/signals/ghost';
 import { WIN_RATE } from '../sim/step';
 import type { Vec3 } from '../sim/types';
@@ -90,6 +91,9 @@ export function mountGame(container: HTMLElement, levelId: string, seed: number,
     thermal: { active: false, energy: 20, cooldown: 0 },
     selected: null,
     following: null,
+    pickerOpen: false,
+    aborted: false,
+    chaseCam: true,
     viewTick: null,
     replayMode: !!replay,
     replayProgress: null,
@@ -102,6 +106,8 @@ export function mountGame(container: HTMLElement, levelId: string, seed: number,
   });
   ctrl = new GameController(cfg, seed, renderer, reactor, replay, variant);
   ctrl.start();
+  // mission mode starts behind the wheel (recorded like any other command, so replays match)
+  if (cfg.objective && !replay) ctrl.command({ t: 'PILOT_TAKE', target: { kind: 'unit', id: `${UNIT_PREFIX[cfg.objective.start]}-1` } });
   ambience.start();
   return ctrl;
 }
@@ -119,7 +125,7 @@ function onFinish(c: GameController): void {
   const st = useStore.getState();
   const s = c.cur;
   const rate = rescueRate(s.score);
-  const star = stars(s.score);
+  const star = c.cfg.objective ? missionStars(s) : stars(s.score);
   const prev = st.progress.best[c.cfg.id];
   const newBest = !prev || s.score.total > prev.score;
   st.updateProgress((p) => {

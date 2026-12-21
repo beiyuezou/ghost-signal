@@ -9,8 +9,9 @@ import { REPLAY_FORMAT, REPLAY_VERSION, type ReplayFile } from '../sim/blackbox/
 import { validateCommand } from '../sim/commands';
 import { hashState } from '../sim/hash';
 import { createWorld } from '../sim/init';
+import { NEUTRAL } from '../sim/pilot/pilot';
 import { step } from '../sim/step';
-import { TICK_MS, type BlackBoxEvent, type Command, type WorldState } from '../sim/types';
+import { TICK_MS, type BlackBoxEvent, type Command, type PilotInput, type WorldState } from '../sim/types';
 import { NavWorkerClient } from './navWorkerClient';
 import { SENSOR_COOLDOWN, SENSOR_MAX, useStore, type SensorState } from '../state/store';
 import { reactToEvents, type Reactor } from './reactions';
@@ -234,6 +235,25 @@ export class GameController {
     this.reactor.sfx('click');
     if (st.viewTick !== null) this.viewAt(null);
     return null;
+  }
+
+  /**
+   * Keyboard state while piloting. Silent (no click, no toast) and only queued when it changes;
+   * a still-queued input is replaced, so a paused game never piles up commands.
+   */
+  pilotInput(input: PilotInput): void {
+    if (this.replay || this.finished) return;
+    const last = this.queue[this.queue.length - 1];
+    let prev: PilotInput = this.cur.pilot.input;
+    // taking or releasing a vehicle resets the input to neutral (see sim/pilot)
+    for (const c of this.queue) prev = c.t === 'PILOT_INPUT' ? c.input : c.t === 'PILOT_TAKE' || c.t === 'PILOT_RELEASE' ? NEUTRAL : prev;
+    const takeQueued = this.queue.some((c) => c.t === 'PILOT_TAKE');
+    if (!this.cur.pilot.target && !takeQueued) return;
+    if (prev.throttle === input.throttle && prev.steer === input.steer && prev.lift === input.lift && prev.boost === input.boost && prev.brake === input.brake) return;
+    const cmd: Command = { t: 'PILOT_INPUT', input };
+    if (last?.t === 'PILOT_INPUT') this.queue[this.queue.length - 1] = cmd;
+    else this.queue.push(cmd);
+    if (useStore.getState().viewTick !== null) this.viewAt(null);
   }
 
   /** Scrub to a tick (null = live). Rebuilt from checkpoints + recorded commands only. */

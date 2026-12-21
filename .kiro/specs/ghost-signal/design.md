@@ -88,6 +88,12 @@ Post: Render → Bloom (high) → Night vision | Thermal (heat-layer RT + ironbo
 `[data-theme='seoul']` 为前缀覆盖，所以 CRT 不受影响。画布绘制的雷达使用 `src/ui/theme.ts` 的调色板，
 首尔风格下跳过 CRT 着色器（`plain`）。Pretendard 以 Latin 子集内置（`scripts/subset-pretendard.sh`，每个字重约 19 KB）。
 
+### 5.10.3 驾驶（R23）
+`sim/pilot/pilot.ts`：`stepPilot` 在 `stepDrones` 之后运行。车辆每 tick 分 3 个子步积分，碰撞检测采样车身前后左右四点，被挡住时沿可行轴滑动。
+无人机把其他无人机所在体素当作实体，保证 P5。`PilotState.used` 首次接管后才为真，在此之前 units / pilot 不进入哈希。
+渲染：`render/unitMesh.ts`（按材质合并几何体，每个单位约 4 次 draw call），`CameraRig.chase` 第三人称跟随（越过沿途屋顶高度），常驻场景的头灯 SpotLight（只改亮度，不触发着色器重编译）。
+UI：`ui/pilotKeys.ts` 合成输入（只在变化时发送），`PilotHud`、`VehiclePicker`、`AbortOverlay`；驾驶时黑匣子自动收起，PILOT_INPUT 不在终端显示。
+
 ## 5.11–5.13
 VT323 + IBM Plex Mono (+ Noto Sans SC subset fallback for CJK), palette per spec. Web Audio synthesis only.
 `idb` with stores `kv` (progress, settings), `replays` (last 10), `errors`; progress schema v2 with v1 migration.

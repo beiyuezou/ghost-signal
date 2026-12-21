@@ -20,7 +20,7 @@ export interface FairnessResult {
 
 /** Tutorial and endless are exempt: the tutorial has a fixed seed, endless has no fixed end. */
 export function fairnessApplies(cfg: LevelConfig): boolean {
-  return !cfg.tutorial && !cfg.endless && cfg.durationTicks > 0;
+  return !cfg.tutorial && !cfg.endless && !cfg.objective && cfg.durationTicks > 0;
 }
 
 export function autoRate(cfg: LevelConfig, seed: number, variant: number): number {

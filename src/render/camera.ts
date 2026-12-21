@@ -1,4 +1,4 @@
-/** Orbit camera with follow, focus animation, intro fly-in and aftershock shake (R7.2, 5.9). */
+/** Orbit camera with follow, focus animation, intro fly-in, aftershock shake (R7.2, 5.9) and a chase cam for piloting (R23). */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -15,8 +15,15 @@ export class CameraRig {
   private introFrom = new THREE.Vector3();
   private introTo = new THREE.Vector3();
   reducedMotion = false;
+  /** chase camera state (piloting) */
+  private chasing = false;
+  private chaseLook = new THREE.Vector3();
+  private chaseZoom = 1;
+  private dom: HTMLElement;
 
   constructor(dom: HTMLElement, worldSize: number) {
+    this.dom = dom;
+    dom.addEventListener('wheel', this.onWheel, { passive: true });
     this.world = worldSize;
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.5, 4000);
     this.controls = new OrbitControls(this.camera, dom);
@@ -98,11 +105,62 @@ export class CameraRig {
     if (dist < 70) this.camera.position.copy(this.controls.target).addScaledVector(off.normalize(), dist + (70 - dist) * k);
   }
 
+  private onWheel = (e: WheelEvent): void => {
+    if (this.chasing) this.chaseZoom = Math.min(2.5, Math.max(0.5, this.chaseZoom * (e.deltaY > 0 ? 1.1 : 0.9)));
+  };
+
+  get isChasing(): boolean {
+    return this.chasing;
+  }
+
+  /**
+   * Third-person camera behind a piloted vehicle. `floor(x, z)` is the rooftop / rubble height there,
+   * so the camera rides over buildings instead of clipping into them.
+   */
+  chase(p: THREE.Vector3, yaw: number, dist: number, height: number, dt: number, floor: (x: number, z: number) => number): void {
+    const fx = Math.sin(yaw);
+    const fz = Math.cos(yaw);
+    const d = dist * this.chaseZoom;
+    const want = new THREE.Vector3(p.x - fx * d, p.y + height * this.chaseZoom, p.z - fz * d);
+    // ride above whatever is between the vehicle and the camera
+    for (const t of [1, 0.66, 0.33]) {
+      const top = floor(p.x - fx * d * t, p.z - fz * d * t) + 1.5;
+      if (want.y < top) want.y = top;
+    }
+    const look = new THREE.Vector3(p.x + fx * d * 0.6, p.y + height * 0.3, p.z + fz * d * 0.6);
+    if (!this.chasing) {
+      this.chasing = true;
+      this.controls.enabled = false;
+      this.intro = 0;
+      this.focusTo = null;
+      this.chaseLook.copy(this.controls.target);
+    }
+    const k = this.reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
+    this.camera.position.lerp(want, k);
+    this.chaseLook.lerp(look, this.reducedMotion ? 1 : 1 - Math.exp(-dt * 8));
+    this.controls.target.copy(this.chaseLook);
+    this.camera.lookAt(this.chaseLook);
+  }
+
+  /** Back to the orbit camera, looking at where the vehicle is. */
+  endChase(): void {
+    if (!this.chasing) return;
+    this.chasing = false;
+    this.controls.enabled = true;
+    this.controls.target.set(this.chaseLook.x, 0, this.chaseLook.z);
+    const off = this.camera.position.clone().sub(this.controls.target);
+    if (off.length() < 60) this.camera.position.copy(this.controls.target).addScaledVector(off.normalize(), 60);
+  }
+
   private shakeOff = new THREE.Vector3();
 
   update(dt: number): void {
     this.camera.position.sub(this.shakeOff);
     this.shakeOff.set(0, 0, 0);
+    if (this.chasing) {
+      this.applyShake(dt);
+      return;
+    }
     if (this.intro > 0) {
       this.intro = Math.min(1, this.intro + dt / 3.2);
       const e = 1 - Math.pow(1 - this.intro, 3);
@@ -136,6 +194,10 @@ export class CameraRig {
       t.z = cz;
     }
     this.controls.update();
+    this.applyShake(dt);
+  }
+
+  private applyShake(dt: number): void {
     if (this.shakeT > 0) {
       this.shakeT -= dt;
       const m = this.shakeMag * Math.max(0, this.shakeT / 1.6) * 1.8;
@@ -145,6 +207,7 @@ export class CameraRig {
   }
 
   dispose(): void {
+    this.dom.removeEventListener('wheel', this.onWheel);
     this.controls.dispose();
   }
 }

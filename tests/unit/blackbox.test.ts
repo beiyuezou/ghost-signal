@@ -10,8 +10,8 @@ import { stars, totalScore } from '../../src/sim/scoring';
 import { testLevel } from '../helpers';
 
 describe('level configs', () => {
-  it('all shipped configs validate and include 3 levels + endless + tutorial', () => {
-    expect(LEVELS.map((l) => l.id)).toEqual(['tutorial', 'level1', 'level2', 'level3', 'endless']);
+  it('all shipped configs validate and include 3 levels + endless + tutorial + 3 missions', () => {
+    expect(LEVELS.map((l) => l.id)).toEqual(['tutorial', 'level1', 'level2', 'level3', 'endless', 'missionVerify', 'missionSupply', 'missionExtract']);
     expect(getLevel('level1').ghostRatio).toBe(0);
     expect(getLevel('level2').ghostRatio).toBe(0.15);
     expect(getLevel('level3').ghostRatio).toBe(0.25);

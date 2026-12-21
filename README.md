@@ -28,7 +28,11 @@ Desktop Chrome / Edge / Firefox / Safari. Mobile shows a "please use a desktop b
 | Fleet (right) | Drag a drone onto a signal or mission card to reassign it. Invalid orders are rejected with a reason. Recall `R`, reconnect `C`, follow `F`. |
 | Time | `Space` pause (orders still accepted), `1` `2` `3` = 1× 2× 4×, `M` auto/manual |
 | Scene `E` / `Y` | `E` cycles the time of day (auto · dawn · day · dusk · night), `Y` cycles the season. The **环境 / Scene** button in the top bar opens scenic presets (Halloween night, cherry blossom day, summer sky, fireflies, autumn dusk, first snow, snowy night). Auto follows the game clock from midnight to dawn. Scenery is visual only: it never changes the simulation, score or replays. |
+| Drive `P` | Take over any drone or a ground unit: **on foot** (climbs low rubble, carries 1), **bike** (fast, 3 medkits) or **rescue car** (roads, 6 medkits, carries 3). `W`/`S` faster / slower, `A`/`D` steer, `Shift` sprint, `X` stop, `Q`/`Z` drone up / down, `E` act on the nearest signal (verify, deliver medkits, pick up injured), `Tab` next vehicle, `V` chase / overview camera, mouse wheel zoom. Back at base, passengers unload (rescued) and medkits refill. `P` again hands the vehicle back to CREW. |
+| Abort `Backspace` | Pauses the game with a resume card; nothing is lost. |
 | Black box `B` | Filter by source/type. While paused or after the debrief, drag the timeline to replay any moment. |
+
+Missions (main menu, right): **限时核实 / Race to verify** (bike), **生命补给 / Lifeline** (car), **伤员转运 / Evacuation** (car). Only what you do yourself counts; stars depend on how fast you finish.
 
 Interface style: **首尔 · 玻璃 / Seoul glass** (default: frosted cards, Pretendard, soft palette) or **复古 CRT / Retro CRT** (the original green terminal). Switch on the main menu (top right) or in Settings.
 
@@ -45,6 +49,7 @@ Three.js renderer (read-only) ◀─┤ pure TS sim: city · hazards · signals 
                      Navigator Web Worker (3D A*)
 ```
 - The sim is deterministic: seeded mulberry32 RNG in state, no clocks, no `Math.random` (ESLint-enforced).
+- Piloting is part of the sim: the keyboard state is recorded as a `PILOT_INPUT` command only when it changes, applied every tick, so piloted games replay and verify like any other (`src/sim/pilot/`). Headings are unit vectors, rotated without trig.
 - A replay is rebuilt from the seed plus the player commands in the log. The worker and the synchronous
   fallback run the same planner on the same snapshot, so a live game and its replay produce identical hashes.
   The E2E suite checks this end to end.
@@ -65,9 +70,9 @@ Specs live in `.kiro/specs/ghost-signal/` (requirements, design, tasks, open que
 npm run test        # unit + 12 property tests (200 runs each) + headless full levels
 npm run typecheck
 npm run lint
-npm run e2e         # Playwright: UI theme switch, scene panel/presets/hotkeys, tutorial, level 1 → debrief → export → import → verified replay, settings, HUD @1280×800 & 1920×1080, perf
+npm run e2e         # Playwright: driving / abort / drone / mission, UI theme switch, scene panel/presets/hotkeys, tutorial, level 1 → debrief → export → import → verified replay, settings, HUD @1280×800 & 1920×1080, perf
 npm run balance     # 100 seeds × 3 levels after the fairness check: worst seed ≥ 25 %, mean within 40–85 %
-npm run size        # initial gzip payload ≤ 2.5 MB (currently ≈ 0.46 MB)
+npm run size        # initial gzip payload ≤ 2.5 MB (currently ≈ 0.48 MB)
 ```
 Test-only URL switches: `?e2e=1&turbo=N` (N ticks per frame + read-only `window.__gs`), `?force=mobile|nowebgl|desktop`.
 Screenshot switches: `?hud=0` hides the HUD, `?cam=hero` starts on a low drone shot from the base.

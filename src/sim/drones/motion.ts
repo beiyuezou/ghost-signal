@@ -196,6 +196,11 @@ export function crash(c: Ctx, d: Drone, cause: string): void {
     m.status = 'FAILED';
     m.endedAt = s.tick;
   }
+  for (const id of d.carrying ?? []) {
+    const v = s.victims.find((x) => x.id === id);
+    if (v && v.state === 'CARRIED') v.state = 'TRAPPED';
+  }
+  if (d.carrying?.length) d.carrying = [];
   d.state = 'LOST';
   d.battery = Math.max(0, d.battery);
   d.missionId = undefined;
